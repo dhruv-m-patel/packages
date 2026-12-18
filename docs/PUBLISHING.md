@@ -217,6 +217,38 @@ it. `.yarnrc.yml` keeps `npmAuthToken: "${NPM_TOKEN-}"` for local publishing onl
 an empty string in CI, which falls through to the OIDC path. `npmAlwaysAuth: true` must stay —
 without it Yarn skips authentication entirely and never reaches the exchange.
 
+## Bootstrapping a brand-new package
+
+npm has **no "pending publisher"** feature: a trusted publisher can only be configured from an
+existing package's settings page, so a package that has never been published cannot publish via
+OIDC. The OIDC exchange returns 404 for an unknown package name, Yarn gets no token, and the
+publish fails.
+
+`yarn workspaces foreach` **aborts on the first failing workspace**, and workspaces run in
+alphabetical order — so one unpublishable package stops every later one from publishing. The
+publish invocations therefore exclude the packages that have never been published:
+
+```
+--exclude '@dhruv-m-patel/eslint-config-core' --exclude '@dhruv-m-patel/eslint-config-web'
+```
+
+To bootstrap one of them and remove it from that list:
+
+```bash
+nvm use
+yarn npm login                      # scope: dhruv-m-patel
+yarn workspace @dhruv-m-patel/eslint-config-core npm publish --access public
+```
+
+Then on npmjs.com open the package → Settings → Publishing access → Add trusted publisher →
+GitHub Actions, with organization `dhruv-m-patel`, repository `packages`, and the workflow
+filename (`publish.yml`, and one entry each for `release-beta.yml` / `release-snapshot.yml` if
+those paths should work too). Finally delete that package's `--exclude` from `package.json`,
+`release-beta.yml` and `release-snapshot.yml`.
+
+A newly created trusted publisher configuration must complete its first successful publish
+within 2 days, so configure it close to when you intend to release.
+
 ## Workflow files
 
 - `.github/workflows/build.yml` — every push: install, lint, typecheck, build, test.

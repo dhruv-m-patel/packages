@@ -55,7 +55,7 @@ jobs:
         run: yarn changeset version
 
       - name: Publish prerelease to npm
-        run: yarn workspaces foreach -A --no-private npm publish --access public --tag ${{ inputs.pre_tag }} --tolerate-republish
+        run: yarn workspaces foreach -A --no-private --exclude '@dhruv-m-patel/eslint-config-core' --exclude '@dhruv-m-patel/eslint-config-web' npm publish --access public --tag ${{ inputs.pre_tag }} --tolerate-republish
 
       - name: Tag prerelease commit
         run: yarn changeset tag

@@ -45,7 +45,7 @@
     "lint:fix": "eslint . --fix && yarn prettier:format",
     "prettier:format": "prettier --write .",
     "prettier:verify": "prettier --check .",
-    "publish": "yarn workspaces foreach -A --no-private npm publish --access public --tolerate-republish && yarn changeset tag",
+    "publish": "yarn workspaces foreach -A --no-private --exclude '@dhruv-m-patel/eslint-config-core' --exclude '@dhruv-m-patel/eslint-config-web' npm publish --access public --tolerate-republish && yarn changeset tag",
     "storybook": "turbo run storybook",
     "build-storybook": "turbo run build-storybook",
     "typecheck": "turbo run typecheck",
