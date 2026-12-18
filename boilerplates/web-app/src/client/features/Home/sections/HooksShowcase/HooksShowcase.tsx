@@ -7,6 +7,7 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
+  ClientOnly,
   H2,
   InlineCode,
   Input,
@@ -20,7 +21,6 @@ import {
   usePreviousValue,
   useToggle,
 } from '@dhruv-m-patel/react-hooks';
-import ClientOnly from '../../../../components/ClientOnly';
 
 function HookCard({
   name,

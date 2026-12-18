@@ -48,7 +48,8 @@ const FAQ = [
         on Node 22 — <InlineCode>navigator.onLine</InlineCode> is simply{' '}
         <InlineCode>undefined</InlineCode> — but it renders the offline branch
         and then flips, which is a hydration mismatch. Both sit behind{' '}
-        <InlineCode>ClientOnly</InlineCode>.
+        <InlineCode>ClientOnly</InlineCode> from{' '}
+        <InlineCode>@dhruv-m-patel/react-components</InlineCode>.
       </>
     ),
   },

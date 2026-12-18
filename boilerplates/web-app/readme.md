@@ -49,7 +49,7 @@ boilerplates/web-app/
 │   │   │               ├── Hero.test.tsx
 │   │   │               └── index.ts
 │   │   ├── components/       Shared across features, same four-file shape
-│   │   │                     (SiteHeader, SiteFooter, ClientOnly)
+│   │   │                     (SiteHeader, SiteFooter)
 │   │   ├── entry-server.test.ts  SSR contract, Node environment
 │   │   └── styles/theme.css  Tailwind entry + library token sheet
 │   └── server/               Everything that runs in Node.
@@ -71,7 +71,7 @@ Where to add things:
 | Add something shared across pages | `src/client/components/` |
 | Add an API route | `src/server/api/`, and declare it in `api/api.yaml` |
 | Change server wiring | `src/server/index.ts` |
-| Add a browser-only widget | wrap it in `src/client/components/ClientOnly.tsx` |
+| Add a browser-only widget | wrap it in `ClientOnly` from `@dhruv-m-patel/react-components` |
 | Restyle tokens | `src/client/styles/theme.css` |
 
 Build output lands in `src/client/dist/` (`client/` and `server/`), because
@@ -165,7 +165,8 @@ Node 22:
   renders the offline branch, and the client then renders the online branch.
   That is a hydration mismatch, not a crash.
 
-Both sit behind `src/client/components/ClientOnly.tsx`, and `tests/render.test.ts` guards it.
+Both sit behind `ClientOnly` from `@dhruv-m-patel/react-components`, and
+`src/client/entry-server.test.ts` guards it.
 Every other hook in the package reaches for the DOM only inside `useEffect` and
 server-renders fine.
 

@@ -46,7 +46,7 @@ it and note it as a follow-up.
 | Server entrypoint      | `src/server/index.ts`                                               |
 | API routes             | `src/server/api/<resource>.ts`                                      |
 | API contract           | `api/api.yaml`                                                      |
-| Browser-only widget    | wrap it in `src/client/components/ClientOnly`                       |
+| Browser-only widget    | wrap it in `ClientOnly` from `@dhruv-m-patel/react-components`      |
 
 Promote a component from `sections/` to `components/` the moment a second
 feature needs it. Do not import across features.
@@ -73,8 +73,9 @@ feature needs it. Do not import across features.
   `render(url) => { html, head }`. That signature is the contract
   `@dhruv-m-patel/web-app` calls.
 - Anything touching `window`, `navigator`, or timers during render goes behind
-  `ClientOnly`. `useEventListener` throws on the server; `useOnline` does not
-  throw but causes a hydration mismatch.
+  `ClientOnly` from `@dhruv-m-patel/react-components`. `useEventListener`
+  throws on the server; `useOnline` does not throw but causes a hydration
+  mismatch.
 - Vite's root is `src/client`, and `configureApp` derives every production path
   from it. Build output therefore lands in `src/client/dist/`. Do not "fix" that
   by moving `dist` to the package root — it would break the production template

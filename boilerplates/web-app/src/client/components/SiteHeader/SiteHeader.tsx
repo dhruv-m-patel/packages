@@ -1,13 +1,13 @@
 import {
   Badge,
   Button,
+  ClientOnly,
   Label,
   Separator,
   Switch,
   useTheme,
 } from '@dhruv-m-patel/react-components';
 import { useOnline } from '@dhruv-m-patel/react-hooks';
-import ClientOnly from '../ClientOnly';
 
 const NAV = [
   { href: '#packages', label: 'Packages' },
