@@ -8,7 +8,8 @@
     "yarn": ">= 4"
   },
   "workspaces": [
-    "packages/*"
+    "packages/*",
+    "boilerplates/web-app"
   ],
   "devDependencies": {
     "@apidevtools/swagger-cli": "^4.0.4",

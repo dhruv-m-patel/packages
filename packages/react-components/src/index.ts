@@ -15,6 +15,9 @@ export type {
   ThemeContextValue,
 } from './theme/types';
 
+// Utility Components
+export { ClientOnly, type ClientOnlyProps } from './components/ClientOnly';
+
 // Components
 export { Button, type ButtonProps } from './components/Button';
 export { Badge, type BadgeProps } from './components/Badge';

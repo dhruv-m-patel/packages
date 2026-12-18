@@ -1,0 +1,66 @@
+{
+  "name": "web-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A boilerplate single-page SSR web app wiring together every @dhruv-m-patel package in this monorepo",
+  "keywords": [
+    "web-app",
+    "ssr",
+    "vite",
+    "express"
+  ],
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">= 22"
+  },
+  "scripts": {
+    "dev": "NODE_ENV=development tsx watch src/server/index.ts",
+    "build": "yarn build:client && yarn build:ssr && yarn build:server",
+    "build:client": "NODE_ENV=production vite build --mode production",
+    "build:ssr": "NODE_ENV=production vite build --ssr entry-server.tsx --mode production",
+    "build:server": "tsc -p tsconfig.build.json",
+    "start": "NODE_ENV=production node dist/server/index.js",
+    "serve": "yarn build && yarn start",
+    "clean": "rimraf dist src/client/dist",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:ci": "vitest run --coverage --reporter=default --reporter=verbose",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "@dhruv-m-patel/express-app": "workspace:^",
+    "@dhruv-m-patel/react-components": "workspace:^",
+    "@dhruv-m-patel/react-hooks": "workspace:^",
+    "@dhruv-m-patel/web-app": "workspace:^",
+    "express": "^4.21.2",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@dhruv-m-patel/eslint-config-core": "workspace:^",
+    "@dhruv-m-patel/eslint-config-web": "workspace:^",
+    "@tailwindcss/vite": "^4.0.0",
+    "@testing-library/dom": "^10.4.0",
+    "@testing-library/jest-dom": "^6.6.3",
+    "@testing-library/react": "^16.1.0",
+    "@testing-library/user-event": "^14.6.0",
+    "@types/express": "^4.17.21",
+    "@types/node": "^22.13.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@types/supertest": "^6.0.2",
+    "@vitejs/plugin-react": "^4.3.4",
+    "@vitest/coverage-v8": "^3.0.0",
+    "eslint": "^9.18.0",
+    "jsdom": "^25.0.1",
+    "rimraf": "^5.0.10",
+    "supertest": "^7.0.0",
+    "tailwindcss": "^4.0.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.7.3",
+    "vite": "^6.0.0",
+    "vitest": "^3.0.0"
+  }
+}

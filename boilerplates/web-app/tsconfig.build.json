@@ -1,0 +1,19 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    // Emit plain JS for the Express server so production runs on node alone,
+    // with no TypeScript loader. nodenext matches the "type": "module" output
+    // and requires the explicit .js extensions the sources already use.
+    "noEmit": false,
+    "module": "NodeNext",
+    "moduleResolution": "nodenext",
+    "rootDir": "src/server",
+    "outDir": "dist/server",
+    "declaration": false,
+    "declarationMap": false,
+    "sourceMap": true,
+    "types": ["node"]
+  },
+  "include": ["src/server/**/*.ts"],
+  "exclude": ["src/server/**/*.test.ts"]
+}

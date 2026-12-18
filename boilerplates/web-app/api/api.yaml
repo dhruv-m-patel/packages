@@ -1,0 +1,76 @@
+openapi: 3.0.3
+info:
+  title: web-app boilerplate API
+  version: 1.0.0
+  description: >
+    Demonstrates @dhruv-m-patel/express-app mounted as a sub-application under
+    the SSR server with app.use('/api', apiApp).
+servers:
+  # Required, not cosmetic. It tells express-openapi-validator that this spec
+  # governs /api/* and nothing else, so every other path falls through to the
+  # SSR catch-all instead of being rejected as "not found". Paths below are
+  # written relative to this base path.
+  - url: /api
+paths:
+  /widgets:
+    get:
+      operationId: listWidgets
+      summary: List demo widgets rendered by the page's data table
+      responses:
+        '200':
+          description: A list of widgets
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [widgets]
+                properties:
+                  widgets:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Widget'
+  /widgets/{id}:
+    get:
+      operationId: getWidget
+      summary: Fetch a single widget, used to demonstrate a 404 from the validator
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: The widget
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Widget'
+        '404':
+          description: No widget with that id
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+components:
+  schemas:
+    Widget:
+      type: object
+      required: [id, name, status, downloads]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        status:
+          type: string
+          enum: [stable, beta, deprecated]
+        downloads:
+          type: integer
+          minimum: 0
+    Error:
+      type: object
+      required: [message]
+      properties:
+        message:
+          type: string
