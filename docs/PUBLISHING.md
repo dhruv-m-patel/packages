@@ -110,7 +110,7 @@ yarn changeset pre enter beta
 # applies pending changesets, suffixes versions with -beta.N
 yarn changeset version
 # publishes every changed package under the chosen dist-tag
-yarn workspaces foreach -A --no-private --from '@dhruv-m-patel/*' \
+yarn workspaces foreach -A --no-private \
   npm publish --access public --tag beta --tolerate-republish
 yarn changeset tag
 git push --follow-tags
@@ -133,7 +133,7 @@ Manual local equivalent (rare — prefer the CI workflow):
 yarn changeset pre enter beta
 yarn changeset                         # add a changeset
 yarn changeset version
-yarn workspaces foreach -A --no-private --from '@dhruv-m-patel/*' \
+yarn workspaces foreach -A --no-private \
   npm publish --access public --tag beta --tolerate-republish
 yarn changeset tag
 ```
@@ -167,7 +167,7 @@ yarn ci:build
 # rewrites package.json versions to pseudo-versions (0.0.0-<tag>-<timestamp>)
 # and does NOT commit them
 yarn changeset version --snapshot snapshot
-yarn workspaces foreach -A --no-private --from '@dhruv-m-patel/*' \
+yarn workspaces foreach -A --no-private \
   npm publish --access public --tag snapshot --tolerate-republish
 ```
 
