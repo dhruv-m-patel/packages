@@ -1,6 +1,6 @@
 {
   "name": "web-app",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "A boilerplate single-page SSR web app wiring together every @dhruv-m-patel package in this monorepo",
   "keywords": [
