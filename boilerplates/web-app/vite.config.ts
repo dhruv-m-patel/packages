@@ -1,3 +1,4 @@
+import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { getViteConfig } from '@dhruv-m-patel/web-app';
 import tailwindcss from '@tailwindcss/vite';
@@ -27,7 +28,18 @@ export default defineConfig(({ isSsrBuild }) => {
     };
   }
 
+  // `getViteConfig` points rollup at the client ENTRY, which makes Vite skip
+  // index.html entirely -- so dist/client/index.html is never emitted and the
+  // production branch of `configureApp` (which reads exactly that file) 500s
+  // with ENOENT. Overriding the input to index.html restores the standard Vite
+  // SSR layout: the HTML is processed, hashed asset tags are injected, and the
+  // file lands in dist/client where configureApp expects it.
   return mergeConfig(getViteConfig({ clientRoot }), {
     plugins: [tailwindcss()],
+    build: {
+      rollupOptions: {
+        input: path.resolve(clientRoot, 'index.html'),
+      },
+    },
   });
 });
