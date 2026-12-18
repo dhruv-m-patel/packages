@@ -1,5 +1,38 @@
 # Change Log
 
+## 2.0.0
+
+### Major Changes
+
+- f99aa24: Rename ESLint configs and migrate to ESLint 9 flat config:
+  - `@dhruv-m-patel/eslint-config-base` → `@dhruv-m-patel/eslint-config-core` (1.0.0)
+  - `@dhruv-m-patel/eslint-config-react` → `@dhruv-m-patel/eslint-config-web` (1.0.0)
+
+  Both packages are now ESM and ship ESLint 9 flat config (default-export an array). They no longer extend Airbnb (not yet flat-config compatible) — replaced with `@eslint/js` recommended + `typescript-eslint` recommended + `eslint-config-prettier`. Web extends core with `eslint-plugin-react`, `eslint-plugin-react-hooks`, `eslint-plugin-jsx-a11y`.
+
+  Consumer migration: replace `@dhruv-m-patel/eslint-config-base` devDep with `@dhruv-m-patel/eslint-config-core` (or `-web` for React projects), bump to `eslint@^9`, and replace `.eslintrc` with `eslint.config.js` re-exporting the workspace package.
+
+- a4fe648: Rewrite on Vite SSR. Drops Webpack 4 entirely.
+
+  Public API:
+  - `configureApp(options: WebAppOptions): express.Application` — synchronously returns the Express app. Vite + consumer `setup` mounting happens via a deferred `app.locals.ready` promise.
+  - `runApp(app, options?)` — awaits `app.locals.ready`, then `app.listen` (with optional clustered start).
+  - `getViteConfig(options?)` — returns a baseline Vite `InlineConfig` for the client SSR build (`appType: 'custom'`, `react()` plugin, `ssrManifest: true`).
+  - Re-exports `createHealthCheck`, `requestTracing`, `finalErrorHandler` middleware.
+  - Public types: `WebAppOptions`, `RunOptions`, `ViteConfigOptions`, `ExtendedRequest`.
+
+  Breaking changes:
+  - `getWebpackConfig` removed → use `getViteConfig`.
+  - `WebAppOptions` shape replaces the old `AppOptions`. `paths.routes` / `paths.webpackConfig` / `paths.staticDirectories` are gone — the new API takes `serverEntry`, `templateHtml`, `staticDirectories`, `clientRoot` instead.
+  - `useBabel` flag removed — pre-compile with Vite/SWC/etc.
+  - `fetch-everywhere` removed — Node 22 has global `fetch`.
+  - `express-enrouten` directory routing dropped from the default pipeline; consumers wire their own routes via `setup(app)`.
+  - Package is now `"type": "module"` with dual ESM/CJS build at `build/{esm,cjs}/`.
+  - `vite` and `@vitejs/plugin-react` are now peer dependencies of consumers.
+  - Requires Node `>= 22`.
+
+  Migration: replace `getWebpackConfig` with `getViteConfig`, build SSR client+server with Vite (consumer ships `entry-client.tsx` + `entry-server.tsx` + `index.html`), and mount routes / API via `options.setup`.
+
 ## 1.8.0
 
 ### Minor Changes
