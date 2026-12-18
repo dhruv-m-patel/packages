@@ -40,7 +40,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/dhruv-m-patel/monorepo.git",
+    "url": "https://github.com/dhruv-m-patel/packages.git",
     "directory": "packages/express-app"
   },
   "dependencies": {
