@@ -1,6 +1,11 @@
 {
   "name": "@dhruv-m-patel/eslint-config-core",
   "version": "0.0.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/dhruv-m-patel/packages.git",
+    "directory": "packages/eslint-config-core"
+  },
   "description": "Core ESLint flat config for JavaScript and TypeScript projects",
   "type": "module",
   "main": "./index.js",
