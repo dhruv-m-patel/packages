@@ -81,14 +81,17 @@ const app = configureApp({
   },
 });
 
+const port = Number(process.env.PORT ?? 3000);
+
 runApp(app, {
   appName: 'web-app-boilerplate',
-  port: Number(process.env.PORT ?? 3000),
+  port,
   callback: () => {
+    const base = `http://localhost:${port}`;
     console.log(`  mode:    ${mode}`);
-    console.log('  page:    http://localhost:3000/');
-    console.log('  api:     http://localhost:3000/api/widgets');
-    console.log('  docs:    http://localhost:3000/api/api/docs');
-    console.log('  health:  http://localhost:3000/health');
+    console.log(`  page:    ${base}/`);
+    console.log(`  api:     ${base}/api/widgets`);
+    console.log(`  docs:    ${base}/api/api/docs`);
+    console.log(`  health:  ${base}/health`);
   },
 });
