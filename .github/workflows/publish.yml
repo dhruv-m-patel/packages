@@ -7,6 +7,10 @@ on:
 jobs:
   publish:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      id-token: write
     steps:
       - uses: actions/checkout@v4
 
@@ -17,15 +21,6 @@ jobs:
 
       - name: Enable corepack (yarn 4)
         run: corepack enable
-
-      - name: Grant access to package registry
-        run: |
-          yarn config set npmScopes.dhruv-m-patel.npmRegistryServer "https://registry.npmjs.org"
-          yarn config set npmScopes.dhruv-m-patel.npmAlwaysAuth true
-          yarn config set npmScopes.dhruv-m-patel.npmAuthToken $NPM_TOKEN
-        env:
-          NPM_TOKEN: ${{secrets.NPM_TOKEN}}
-          CI: true
 
       - name: Install packages
         run: yarn install --immutable
@@ -40,4 +35,3 @@ jobs:
           publish: yarn publish
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}

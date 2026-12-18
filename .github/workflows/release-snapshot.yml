@@ -11,6 +11,9 @@ on:
 jobs:
   release-snapshot:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - uses: actions/checkout@v4
         with:
@@ -24,15 +27,6 @@ jobs:
       - name: Enable corepack (yarn 4)
         run: corepack enable
 
-      - name: Grant access to package registry
-        run: |
-          yarn config set npmScopes.dhruv-m-patel.npmRegistryServer "https://registry.npmjs.org"
-          yarn config set npmScopes.dhruv-m-patel.npmAlwaysAuth true
-          yarn config set npmScopes.dhruv-m-patel.npmAuthToken $NPM_TOKEN
-        env:
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
-          CI: true
-
       - name: Install packages
         run: yarn install --immutable
 
@@ -44,5 +38,3 @@ jobs:
 
       - name: Publish snapshot to npm
         run: yarn workspaces foreach -A --no-private --from '@dhruv-m-patel/*' npm publish --access public --tag ${{ inputs.tag }} --tolerate-republish
-        env:
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}

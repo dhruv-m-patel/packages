@@ -196,14 +196,26 @@ yarn install --immutable
 yarn turbo run lint typecheck build test:ci
 ```
 
-## CI secrets
+## CI authentication
 
-| Secret         | Where it lives         | Used by                                                   |
-| -------------- | ---------------------- | --------------------------------------------------------- |
-| `NPM_TOKEN`    | GitHub repo secrets    | `publish.yml`, `release-beta.yml`, `release-snapshot.yml` |
-| `GITHUB_TOKEN` | provided automatically | `publish.yml` (`changesets/action`)                       |
+Publishing uses npm [trusted publishing](https://docs.npmjs.com/trusted-publishers) over GitHub
+Actions OIDC. No `NPM_TOKEN` is involved.
 
-`NPM_TOKEN` must have publish access to the `dhruv-m-patel` scope and 2FA-for-automation enabled.
+| Credential     | Where it lives           | Used by                                                   |
+| -------------- | ------------------------ | --------------------------------------------------------- |
+| OIDC id-token  | minted per run by GitHub | `publish.yml`, `release-beta.yml`, `release-snapshot.yml` |
+| `GITHUB_TOKEN` | provided automatically   | `publish.yml` (`changesets/action`)                       |
+
+Each publishing job declares `permissions: id-token: write`. Yarn 4 requests the id-token with
+audience `npm:registry.npmjs.org` and exchanges it at
+`POST /-/npm/v1/oidc/token/exchange/package/{ident}` for a short-lived publish token. The exchange
+is per package, so every `@dhruv-m-patel/*` package needs its own trusted publisher entry on npm
+naming this repo and the workflow filename.
+
+`npmAuthToken` takes precedence over OIDC in Yarn's auth resolver, so the workflows must not set
+it. `.yarnrc.yml` keeps `npmAuthToken: "${NPM_TOKEN-}"` for local publishing only; it resolves to
+an empty string in CI, which falls through to the OIDC path. `npmAlwaysAuth: true` must stay —
+without it Yarn skips authentication entirely and never reaches the exchange.
 
 ## Workflow files
 
