@@ -4,6 +4,25 @@ A single server-rendered page that wires together every package in this
 monorepo. Copy the folder, swap the `workspace:^` versions for published ones,
 and `yarn install`.
 
+## Component convention
+
+Every component is a folder of four files — component, stories, test, index:
+
+```
+SiteHeader/
+├── SiteHeader.tsx          the component
+├── SiteHeader.stories.tsx  fixtures + named stories
+├── SiteHeader.test.tsx     imports the stories, asserts on them
+└── index.ts                the public seam
+```
+
+Consumers import the folder, never the implementation file. Stories are the one
+place fixture data is defined; tests import them, so the two cannot drift. There
+is no Storybook dependency — the story files are plain CSF-shaped modules, so a
+catalogue tool can be added later without rewriting them.
+
+`CLAUDE.md` states this as a contract for AI agents working in this template.
+
 ## Layout
 
 ```
@@ -19,17 +38,26 @@ boilerplates/web-app/
 │   │   ├── App.tsx           Providers only — wraps the active feature
 │   │   ├── features/         One folder per feature/route
 │   │   │   └── Home/
-│   │   │       ├── index.tsx     Page composition, reads as an outline
-│   │   │       └── sections/     One file per section of that page
-│   │   ├── components/       Shared across features (SiteHeader,
-│   │   │                     SiteFooter, ClientOnly)
+│   │   │       ├── Home.tsx          Page composition, reads as an outline
+│   │   │       ├── Home.stories.tsx
+│   │   │       ├── Home.test.tsx
+│   │   │       ├── index.ts
+│   │   │       └── sections/         One folder per section
+│   │   │           └── Hero/
+│   │   │               ├── Hero.tsx
+│   │   │               ├── Hero.stories.tsx
+│   │   │               ├── Hero.test.tsx
+│   │   │               └── index.ts
+│   │   ├── components/       Shared across features, same four-file shape
+│   │   │                     (SiteHeader, SiteFooter, ClientOnly)
+│   │   ├── entry-server.test.ts  SSR contract, Node environment
 │   │   └── styles/theme.css  Tailwind entry + library token sheet
 │   └── server/               Everything that runs in Node.
-│       ├── index.ts          configureApp + runApp (the entrypoint)
+│   │       ├── index.ts          configureApp + runApp (the entrypoint)
 │       └── api/
-│           ├── index.ts      express-app factory + validator wiring
-│           └── widgets.ts    Route handlers and their data
-├── tests/                    Node-env tests (SSR contract)
+│           ├── index.ts         express-app factory + validator wiring
+│           ├── widgets.ts       Route handlers and their data
+│           └── widgets.test.ts  Route tests (supertest)
 ├── vite.config.ts            Client + SSR builds, rooted at src/client
 └── eslint.config.js          core for src/server, web for src/client
 ```
@@ -38,7 +66,7 @@ Where to add things:
 
 | You want to… | Edit |
 | --- | --- |
-| Add a section to the home page | `src/client/features/Home/sections/`, then compose it in `features/Home/index.tsx` |
+| Add a section to the home page | a folder under `src/client/features/Home/sections/`, then compose it in `Home.tsx` |
 | Add another page | a new folder under `src/client/features/` |
 | Add something shared across pages | `src/client/components/` |
 | Add an API route | `src/server/api/`, and declare it in `api/api.yaml` |
