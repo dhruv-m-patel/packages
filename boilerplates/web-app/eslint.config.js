@@ -6,8 +6,8 @@ import web from '@dhruv-m-patel/eslint-config-web';
 // plain array, so composing the two packages is just concatenation.
 export default [
   ...core,
-  { ignores: ['dist/**'] },
+  { ignores: ['src/client/dist/**'] },
   ...web.map((entry) =>
-    entry.files ? entry : { ...entry, files: ['src/**/*.{ts,tsx}'] }
+    entry.files ? entry : { ...entry, files: ['src/client/**/*.{ts,tsx}'] }
   ),
 ];

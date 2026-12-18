@@ -5,16 +5,16 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig, mergeConfig } from 'vite';
 
-const clientRoot = fileURLToPath(new URL('.', import.meta.url));
+const projectRoot = fileURLToPath(new URL('.', import.meta.url));
+/** Must match `clientRoot` in src/server/index.ts. */
+const clientRoot = path.join(projectRoot, 'src', 'client');
 
 /**
- * Two builds come out of this one config:
+ * Two builds come out of this one config, both rooted at src/client so that the
+ * output layout matches what `configureApp` looks for in production:
  *
- *  - client (`vite build`)  -> dist/client, driven by `getViteConfig` from
- *    `@dhruv-m-patel/web-app` so the entry paths and manifest settings match
- *    what that package's `configureApp` expects to find in production.
- *  - server (`vite build --ssr src/entry-server.tsx --outDir dist/server`)
- *    -> dist/server/entry-server.js, which `configureApp` imports directly.
+ *   src/client/dist/client/index.html   <- template, with hashed asset tags
+ *   src/client/dist/server/entry-server.js
  *
  * Vite 6 passes `isSsrBuild`, so each half is explicit rather than relying on
  * CLI flags silently overriding config keys.
@@ -33,12 +33,12 @@ export default defineConfig(({ isSsrBuild }) => {
   // production branch of `configureApp` (which reads exactly that file) 500s
   // with ENOENT. Overriding the input to index.html restores the standard Vite
   // SSR layout: the HTML is processed, hashed asset tags are injected, and the
-  // file lands in dist/client where configureApp expects it.
+  // file lands where configureApp expects it.
   return mergeConfig(getViteConfig({ clientRoot }), {
     plugins: [tailwindcss()],
     build: {
       rollupOptions: {
-        input: path.resolve(clientRoot, 'index.html'),
+        input: path.join(clientRoot, 'index.html'),
       },
     },
   });

@@ -15,12 +15,12 @@
     "node": ">= 22"
   },
   "scripts": {
-    "dev": "NODE_ENV=development tsx watch server.ts",
+    "dev": "NODE_ENV=development tsx watch src/server/index.ts",
     "build": "yarn build:client && yarn build:server",
     "build:client": "vite build",
-    "build:server": "vite build --ssr src/entry-server.tsx --outDir dist/server",
-    "start": "NODE_ENV=production tsx server.ts",
-    "clean": "rimraf dist",
+    "build:server": "vite build --ssr entry-server.tsx --outDir dist/server",
+    "start": "NODE_ENV=production tsx src/server/index.ts",
+    "clean": "rimraf src/client/dist",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
