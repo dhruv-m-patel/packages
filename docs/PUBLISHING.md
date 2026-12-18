@@ -110,7 +110,7 @@ yarn changeset pre enter beta
 # applies pending changesets, suffixes versions with -beta.N
 yarn changeset version
 # publishes every changed package under the chosen dist-tag
-yarn workspaces foreach -A --no-private --from '@dhruv-m-patel/*' \
+yarn workspaces foreach -A --no-private \
   npm publish --access public --tag beta --tolerate-republish
 yarn changeset tag
 git push --follow-tags
@@ -133,7 +133,7 @@ Manual local equivalent (rare — prefer the CI workflow):
 yarn changeset pre enter beta
 yarn changeset                         # add a changeset
 yarn changeset version
-yarn workspaces foreach -A --no-private --from '@dhruv-m-patel/*' \
+yarn workspaces foreach -A --no-private \
   npm publish --access public --tag beta --tolerate-republish
 yarn changeset tag
 ```
@@ -167,7 +167,7 @@ yarn ci:build
 # rewrites package.json versions to pseudo-versions (0.0.0-<tag>-<timestamp>)
 # and does NOT commit them
 yarn changeset version --snapshot snapshot
-yarn workspaces foreach -A --no-private --from '@dhruv-m-patel/*' \
+yarn workspaces foreach -A --no-private \
   npm publish --access public --tag snapshot --tolerate-republish
 ```
 
@@ -216,6 +216,34 @@ naming this repo and the workflow filename.
 it. `.yarnrc.yml` keeps `npmAuthToken: "${NPM_TOKEN-}"` for local publishing only; it resolves to
 an empty string in CI, which falls through to the OIDC path. `npmAlwaysAuth: true` must stay —
 without it Yarn skips authentication entirely and never reaches the exchange.
+
+## Bootstrapping a brand-new package
+
+npm has **no "pending publisher"** feature: a trusted publisher can only be configured from an
+existing package's settings page, so a package that has never been published cannot publish via
+OIDC. The OIDC exchange returns 404 for an unknown package name, Yarn gets no token, and the
+publish fails.
+
+`yarn workspaces foreach` **aborts on the first failing workspace**, and workspaces run in
+alphabetical order, so one unpublishable package stops every later one from publishing. Every
+publishable workspace must therefore already exist on npm before a publish run, or that run
+ships nothing.
+
+To bootstrap a new package:
+
+```bash
+nvm use
+yarn npm login                      # scope: dhruv-m-patel
+yarn workspace @dhruv-m-patel/<name> npm publish --access public
+```
+
+Then on npmjs.com open the package -> Settings -> Publishing access -> Add trusted publisher ->
+GitHub Actions, with organization `dhruv-m-patel`, repository `packages`, and the workflow
+filename (`publish.yml`, plus one entry each for `release-beta.yml` / `release-snapshot.yml` if
+those paths should work too).
+
+A newly created trusted publisher configuration must complete its first successful publish
+within 2 days, so configure it close to when you intend to release.
 
 ## Workflow files
 

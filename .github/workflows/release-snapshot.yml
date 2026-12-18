@@ -37,4 +37,4 @@ jobs:
         run: yarn changeset version --snapshot ${{ inputs.tag }}
 
       - name: Publish snapshot to npm
-        run: yarn workspaces foreach -A --no-private --from '@dhruv-m-patel/*' npm publish --access public --tag ${{ inputs.tag }} --tolerate-republish
+        run: yarn workspaces foreach -A --no-private npm publish --access public --tag ${{ inputs.tag }} --tolerate-republish
