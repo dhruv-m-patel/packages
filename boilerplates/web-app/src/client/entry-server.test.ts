@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { render } from '../src/client/entry-server';
+import { render } from './entry-server';
 
 describe('entry-server render', () => {
   it('returns markup matching the web-app SSR contract', async () => {
