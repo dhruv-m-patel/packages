@@ -35,6 +35,13 @@ const app = configureApp({
   serverEntry: 'entry-server.tsx',
   templateHtml: 'index.html',
   sessionSecret: process.env.SESSION_SECRET,
+  /**
+   * Vite resolves vite.config.ts relative to its `root`, which is src/client.
+   * The config lives at the package root, so without this the dev server starts
+   * with NO plugins -- including @tailwindcss/vite -- and every utility class
+   * silently disappears while the production build stays correct.
+   */
+  viteConfig: { configFile: path.join(projectRoot, 'vite.config.ts') },
   setup: (ssrApp) => {
     ssrApp.use(createApiApp(projectRoot));
   },
