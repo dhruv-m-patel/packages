@@ -1,0 +1,11 @@
+@import 'tailwindcss';
+
+/* The component library ships its own compiled OKLCH token sheet. Import it
+   after Tailwind so its :root / .dark custom properties win. */
+@import '@dhruv-m-patel/react-components/styles';
+
+/* Tailwind v4 only generates utilities for class names it can see in source.
+   react-components is consumed pre-built, so its utility classes live inside
+   dist/ and must be scanned explicitly or half the component styling silently
+   goes missing. This single line is the most commonly missed integration step. */
+@source '../node_modules/@dhruv-m-patel/react-components/dist';
