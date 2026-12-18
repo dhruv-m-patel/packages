@@ -235,11 +235,19 @@ broken.
   shell silently ships a React development bundle — 659 kB instead of 401 kB,
   with `react-dom.development` inlined. `--mode production` alone does not
   prevent this.
-- **Production serves built output only.** `start` never compiles client code;
-  it reads `src/client/dist/`. The preflight check in `src/server/index.ts`
-  must stay — without it a missing build surfaces as a bare ENOENT on the first
-  request instead of an actionable message at startup. Yarn 4 does not run
-  `pre` scripts, so `serve` chains `build && start` explicitly.
+- **Production runs plain JavaScript on plain node.** `start` is
+  `node dist/server/index.js` — no `tsx`, no TypeScript loader, no bundler at
+  runtime. The whole server tree is compiled by `tsc -p tsconfig.build.json`
+  into `dist/server/`, so `src/` is never deployed and never read in
+  production. Do not change `start` back to running a `.ts` file.
+- **The build has three stages and the order matters.**
+  `build:client` (Vite → `dist/client`), `build:ssr` (Vite → `dist/server/
+entry-server.js`), then `build:server` (tsc → `dist/server/*.js`). The Vite
+  SSR stage empties `dist/server`, so tsc must run after it, never before.
+- The preflight check in `src/server/index.ts` must stay — it catches a partial
+  build (for example a server compiled without its client assets) at startup
+  rather than on the first request. Yarn 4 does not run `pre` scripts, so
+  `serve` chains `build && start` explicitly.
 - **The `/assets` static handler in `setup()` must stay.** Vite content-hashes
   those filenames, so they are safe to cache permanently, and `configureApp`'s
   own `express.static` sets no caching headers at all (`max-age=0`). Registering

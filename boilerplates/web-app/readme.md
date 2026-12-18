@@ -117,10 +117,21 @@ yarn start      # serves the built output only
 yarn serve      # build && start
 ```
 
-`start` runs built output exclusively — it does not compile anything on the
-fly. If the build is missing it exits immediately naming the files it expected,
-rather than failing on the first request. Yarn 4 does not run `pre` scripts, so
-the chaining in `serve` is explicit.
+`start` is `node dist/server/index.js` — plain JavaScript on plain node. There
+is no `tsx`, TypeScript loader or bundler at runtime: `tsc` compiles the whole
+server tree into `dist/server/`, so a deployment needs only `dist/`, `api/`,
+`package.json` and a production `node_modules`. `src/` is never shipped.
+
+The build runs in three stages, and the order matters — the Vite SSR stage
+empties `dist/server`, so tsc must follow it:
+
+| Stage | Tool | Output |
+| --- | --- | --- |
+| `build:client` | Vite | `dist/client/` — hashed, minified assets + `index.html` |
+| `build:ssr` | Vite | `dist/server/entry-server.js` — minified SSR bundle |
+| `build:server` | tsc | `dist/server/index.js`, `dist/server/api/*.js` |
+
+Yarn 4 does not run `pre` scripts, so the chaining in `serve` is explicit.
 
 What production gives you that `dev` does not:
 
@@ -128,6 +139,7 @@ What production gives you that `dev` does not:
 | --- | --- | --- |
 | Client JS/CSS | transformed per request by Vite | minified, content-hashed, gzipped |
 | SSR bundle | `ssrLoadModule` per request | pre-built and minified (203 kB vs 366 kB unminified) |
+| Express server | `tsx` transpiles on the fly | compiled to `dist/server/*.js`, run by plain `node` |
 | Asset caching | none | `Cache-Control: public, max-age=31536000, immutable` |
 | HMR client | injected | absent |
 
