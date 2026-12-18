@@ -225,9 +225,16 @@ broken.
 - Anything reading `window`, `navigator` or timers **during render** goes
   behind `ClientOnly`. `useEventListener` throws on the server; `useOnline`
   does not throw but causes a hydration mismatch.
-- Vite's root is `src/client`, and `configureApp` derives every production path
-  from it, so build output lands in `src/client/dist/`. Do not "tidy" that to
-  the package root — it breaks the production template lookup.
+- **`src/` is source only. Production reads `dist/` and never `src/`.** Vite's
+  root is `src/client` so that dev transforms source directly, but both builds
+  write to `<root>/dist/{client,server}`, and `src/server/index.ts` passes a
+  mode-dependent `clientRoot`: `src/client` in development, the package root in
+  production. Do not collapse those two into one value.
+- **Build scripts pin `NODE_ENV=production`.** Vite honours an explicitly set
+  `NODE_ENV`, so without it a developer with `NODE_ENV=development` in their
+  shell silently ships a React development bundle — 659 kB instead of 401 kB,
+  with `react-dom.development` inlined. `--mode production` alone does not
+  prevent this.
 - **Production serves built output only.** `start` never compiles client code;
   it reads `src/client/dist/`. The preflight check in `src/server/index.ts`
   must stay — without it a missing build surfaces as a bare ENOENT on the first

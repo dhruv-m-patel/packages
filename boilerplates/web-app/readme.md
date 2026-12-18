@@ -74,9 +74,10 @@ Where to add things:
 | Add a browser-only widget | wrap it in `ClientOnly` from `@dhruv-m-patel/react-components` |
 | Restyle tokens | `src/client/styles/theme.css` |
 
-Build output lands in `src/client/dist/` (`client/` and `server/`), because
-`configureApp` derives every production path from `clientRoot`, which is
-`src/client`.
+Build output lands in `dist/` (`client/` and `server/`) at the package root.
+`src/` holds source only — production reads `dist/` and never `src/`. Vite's
+root stays `src/client` so development transforms source directly, and
+`src/server/index.ts` passes a mode-dependent `clientRoot` to match.
 
 ## What each package does here
 
@@ -110,7 +111,7 @@ yarn dev        # http://localhost:3000
 Production:
 
 ```bash
-yarn build      # src/client/dist/{client,server}
+yarn build      # dist/{client,server}
 yarn start      # serves the built output only
 # or, in one step:
 yarn serve      # build && start
