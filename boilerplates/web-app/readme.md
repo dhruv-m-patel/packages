@@ -4,16 +4,56 @@ A single server-rendered page that wires together every package in this
 monorepo. Copy the folder, swap the `workspace:^` versions for published ones,
 and `yarn install`.
 
+## Layout
+
+```
+boilerplates/web-app/
+├── api/
+│   └── api.yaml              OpenAPI contract. Standalone so it can be linted
+│                             or published independently of the server code.
+├── src/
+│   ├── client/               Everything that ships to the browser.
+│   │   ├── index.html        SSR template. Vite's root is THIS directory.
+│   │   ├── entry-client.tsx  hydrateRoot
+│   │   ├── entry-server.tsx  render(url) -> { html, head }
+│   │   ├── App.tsx           Page composition — reads as an outline
+│   │   ├── sections/         One file per page section
+│   │   ├── components/       Shared client helpers (ClientOnly)
+│   │   └── styles/theme.css  Tailwind entry + library token sheet
+│   └── server/               Everything that runs in Node.
+│       ├── index.ts          configureApp + runApp (the entrypoint)
+│       └── api/
+│           ├── index.ts      express-app factory + validator wiring
+│           └── widgets.ts    Route handlers and their data
+├── tests/                    Node-env tests (SSR contract)
+├── vite.config.ts            Client + SSR builds, rooted at src/client
+└── eslint.config.js          core for src/server, web for src/client
+```
+
+Where to add things:
+
+| You want to… | Edit |
+| --- | --- |
+| Add a page section | `src/client/sections/`, then compose it in `App.tsx` |
+| Add an API route | `src/server/api/`, and declare it in `api/api.yaml` |
+| Change server wiring | `src/server/index.ts` |
+| Add a browser-only widget | wrap it in `src/client/components/ClientOnly.tsx` |
+| Restyle tokens | `src/client/styles/theme.css` |
+
+Build output lands in `src/client/dist/` (`client/` and `server/`), because
+`configureApp` derives every production path from `clientRoot`, which is
+`src/client`.
+
 ## What each package does here
 
 | Package | Where it shows up |
 | --- | --- |
-| `@dhruv-m-patel/web-app` | `server.ts` (`configureApp`, `runApp`) and `vite.config.ts` (`getViteConfig`) |
+| `@dhruv-m-patel/web-app` | `src/server/index.ts` (`configureApp`, `runApp`) and `vite.config.ts` (`getViteConfig`) |
 | `@dhruv-m-patel/express-app` | `server.ts` — the `/api` sub-app, with OpenAPI validation and Swagger UI |
-| `@dhruv-m-patel/react-components` | `src/App.tsx` — the page, plus `src/styles.css` for the theme sheet |
-| `@dhruv-m-patel/react-hooks` | `src/App.tsx` — `useFetch`, `useInputState`, `useDebounce`, `useToggle`, `useOnline` |
-| `@dhruv-m-patel/eslint-config-core` | `eslint.config.js` — Node rules for `server.ts` / `vite.config.ts` |
-| `@dhruv-m-patel/eslint-config-web` | `eslint.config.js` — React + a11y rules scoped to `src/**` |
+| `@dhruv-m-patel/react-components` | `src/client/sections/` — the page, plus `src/client/styles/theme.css` |
+| `@dhruv-m-patel/react-hooks` | `src/client/sections/` — `useFetch`, `useInputState`, `useDebounce`, `useToggle`, `useInterval`, `useKeyPress`, `usePreviousValue`, `useOnline` |
+| `@dhruv-m-patel/eslint-config-core` | `eslint.config.js` — Node rules for `src/server` / `vite.config.ts` |
+| `@dhruv-m-patel/eslint-config-web` | `eslint.config.js` — React + a11y rules scoped to `src/client/**` |
 
 Only notable features are demonstrated. The component library exports far more
 than the dozen primitives used here.
@@ -53,7 +93,7 @@ GET /api/widgets ──> web-app configureApp
                                                 validates req AND res
 GET /            ──> same stack; validator ignores non-/api paths, so the
                      request falls through setup() to the SSR catch-all
-                       └─ vite.ssrLoadModule('src/entry-server.tsx')
+                       └─ vite.ssrLoadModule('src/client/entry-server.tsx')
                           render(url) -> { html, head }
                           injected into index.html placeholders
 ```
@@ -91,7 +131,7 @@ Node 22:
   renders the offline branch, and the client then renders the online branch.
   That is a hydration mismatch, not a crash.
 
-Both sit behind `src/ClientOnly.tsx`, and `tests/render.test.ts` guards it.
+Both sit behind `src/client/components/ClientOnly.tsx`, and `tests/render.test.ts` guards it.
 Every other hook in the package reaches for the DOM only inside `useEffect` and
 server-renders fine.
 
