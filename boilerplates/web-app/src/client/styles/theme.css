@@ -9,4 +9,9 @@
    dist/ and must be scanned explicitly or half the component styling silently
    goes missing. This single line is the most commonly missed integration step.
    Path is relative to this file: src/client/styles -> package root. */
+/* Both locations are listed because package managers may hoist. In a standalone
+   copy of this template the library sits in the app's own node_modules; inside
+   this monorepo Yarn hoists it to the repo root. Tailwind ignores a path that
+   does not exist, so listing both keeps the template working either way. */
 @source '../../../node_modules/@dhruv-m-patel/react-components/dist';
+@source '../../../../../node_modules/@dhruv-m-patel/react-components/dist';
