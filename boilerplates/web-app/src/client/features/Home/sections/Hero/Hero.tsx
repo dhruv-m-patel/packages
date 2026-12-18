@@ -59,16 +59,17 @@ export default function Hero() {
           {STATS.map((stat) => (
             <div
               key={stat.label}
-              className="bg-background px-4 py-5 text-center"
+              // flex-col-reverse keeps <dt> before <dd> in the DOM, as the spec
+              // requires, while showing the value above the label. The label was
+              // previously duplicated in an sr-only <dt>, which screen readers
+              // announced twice.
+              className="flex flex-col-reverse bg-background px-4 py-5 text-center"
             >
-              <dt className="sr-only">{stat.label}</dt>
-              <dd>
-                <span className="block text-2xl font-semibold tracking-tight">
-                  {stat.value}
-                </span>
-                <span className="mt-1 block text-xs text-muted-foreground">
-                  {stat.label}
-                </span>
+              <dt className="mt-1 text-xs text-muted-foreground">
+                {stat.label}
+              </dt>
+              <dd className="text-2xl font-semibold tracking-tight">
+                {stat.value}
               </dd>
             </div>
           ))}

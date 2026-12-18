@@ -24,3 +24,16 @@ if (typeof window !== 'undefined' && !window.matchMedia) {
       dispatchEvent: () => false,
     }) as MediaQueryList;
 }
+
+/**
+ * Radix primitives measure their triggers with ResizeObserver, which jsdom does
+ * not implement. Without this stub, anything built on Radix (Switch, Checkbox,
+ * Select, Tabs) throws on mount in component tests.
+ */
+if (typeof window !== 'undefined' && !('ResizeObserver' in window)) {
+  globalThis.ResizeObserver = class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  } as unknown as typeof ResizeObserver;
+}
