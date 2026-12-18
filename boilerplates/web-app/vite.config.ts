@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { getViteConfig } from '@dhruv-m-patel/web-app';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
-import { defineConfig, mergeConfig } from 'vite';
+import { defineConfig, mergeConfig, type Plugin } from 'vite';
 
 const projectRoot = fileURLToPath(new URL('.', import.meta.url));
 /** Vite's root: the browser half of the app lives here, and dev serves from it. */
@@ -23,6 +23,25 @@ const outDir = path.join(projectRoot, 'dist');
  * Vite 6 passes `isSsrBuild`, so each half is explicit rather than relying on
  * CLI flags silently overriding config keys.
  */
+/**
+ * Vite injects asset tags into index.html but does not minify it, so the
+ * template ships with its source indentation and comments. Strip both — while
+ * preserving the two SSR placeholders, which `configureApp` substitutes at
+ * request time and which must survive the build.
+ */
+function minifyHtmlShell(): Plugin {
+  return {
+    name: 'minify-html-shell',
+    enforce: 'post',
+    transformIndexHtml(html) {
+      return html
+        .replace(/<!--(?!app-head-->|app-html-->)[\s\S]*?-->/g, '')
+        .replace(/>\s+</g, '><')
+        .trim();
+    },
+  };
+}
+
 export default defineConfig(({ isSsrBuild }) => {
   if (isSsrBuild) {
     return {
@@ -47,8 +66,12 @@ export default defineConfig(({ isSsrBuild }) => {
   // SSR layout: the HTML is processed, hashed asset tags are injected, and the
   // file lands where configureApp expects it.
   return mergeConfig(getViteConfig({ clientRoot }), {
-    plugins: [tailwindcss()],
+    plugins: [tailwindcss(), minifyHtmlShell()],
     build: {
+      // getViteConfig turns these on; nothing here reads them, and
+      // express.static would serve dist/client/.vite/* publicly.
+      manifest: false,
+      ssrManifest: false,
       outDir: path.join(outDir, 'client'),
       // outDir sits outside Vite's root, so this must be explicit.
       emptyOutDir: true,
