@@ -228,6 +228,13 @@ broken.
 - Vite's root is `src/client`, and `configureApp` derives every production path
   from it, so build output lands in `src/client/dist/`. Do not "tidy" that to
   the package root — it breaks the production template lookup.
+- **`src/server/index.ts` must keep passing
+  `viteConfig: { configFile: <projectRoot>/vite.config.ts }`.** Vite resolves
+  its config relative to `root`, which is `src/client`, while the config lives
+  at the package root. Drop that line and the dev server starts with no plugins
+  at all — including `@tailwindcss/vite` — so every utility class disappears in
+  development while `yarn build` keeps producing correct CSS. The build passing
+  is not evidence that dev works. `src/server/devStyles.test.ts` guards this.
 - The `@source` lines in `theme.css` are load-bearing. `react-components` is
   consumed pre-built, so without them Tailwind generates none of its utility
   classes and the UI silently renders unstyled.
