@@ -11,19 +11,29 @@ const projectRoot = path.resolve(
   '../..'
 );
 
-/**
- * Vite's project root, and the directory `configureApp` resolves everything
- * from: index.html, the SSR entry, and in production dist/client + dist/server.
- * Keeping it at src/client means the browser half of the app is self-contained.
- */
-const clientRoot = path.join(projectRoot, 'src', 'client');
+/** Source of the browser half. Vite's root in development. */
+const clientSrc = path.join(projectRoot, 'src', 'client');
 
 const mode =
   process.env.NODE_ENV === 'development' ? 'development' : 'production';
 const port = Number(process.env.PORT ?? 3000);
 
-const clientDist = path.join(clientRoot, 'dist', 'client');
-const serverBundle = path.join(clientRoot, 'dist', 'server', 'entry-server.js');
+const clientDist = path.join(projectRoot, 'dist', 'client');
+const serverBundle = path.join(
+  projectRoot,
+  'dist',
+  'server',
+  'entry-server.js'
+);
+
+/**
+ * `configureApp` resolves everything from `clientRoot`, but needs different
+ * roots per mode:
+ *   development — Vite's root, so it transforms source straight from src/client
+ *   production  — the package root, so it reads dist/client and dist/server
+ * Production therefore never touches src/.
+ */
+const clientRoot = mode === 'development' ? clientSrc : projectRoot;
 
 /**
  * Production serves only built output. Fail fast with an actionable message

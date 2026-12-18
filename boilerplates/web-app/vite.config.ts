@@ -6,15 +6,19 @@ import react from '@vitejs/plugin-react';
 import { defineConfig, mergeConfig } from 'vite';
 
 const projectRoot = fileURLToPath(new URL('.', import.meta.url));
-/** Must match `clientRoot` in src/server/index.ts. */
+/** Vite's root: the browser half of the app lives here, and dev serves from it. */
 const clientRoot = path.join(projectRoot, 'src', 'client');
+/** Build output. Deliberately OUTSIDE src/ — production never reads src/. */
+const outDir = path.join(projectRoot, 'dist');
 
 /**
- * Two builds come out of this one config, both rooted at src/client so that the
- * output layout matches what `configureApp` looks for in production:
+ * Two builds come out of this one config, both rooted at src/client (so module
+ * paths resolve the same way they do in dev) but both writing to <root>/dist:
  *
- *   src/client/dist/client/index.html   <- template, with hashed asset tags
- *   src/client/dist/server/entry-server.js
+ *   dist/client/index.html          <- template, with hashed asset tags
+ *   dist/server/entry-server.js
+ *
+ * src/ holds source only. Production reads dist/ and never src/.
  *
  * Vite 6 passes `isSsrBuild`, so each half is explicit rather than relying on
  * CLI flags silently overriding config keys.
@@ -25,9 +29,14 @@ export default defineConfig(({ isSsrBuild }) => {
       root: clientRoot,
       appType: 'custom',
       plugins: [react(), tailwindcss()],
-      // Vite leaves SSR bundles unminified by default. This one is imported on
-      // every cold start of the production server, so minify it too.
-      build: { minify: true },
+      build: {
+        // Vite leaves SSR bundles unminified by default. This one is imported
+        // on every cold start of the production server, so minify it too.
+        minify: true,
+        outDir: path.join(outDir, 'server'),
+        // outDir sits outside Vite's root, so this must be explicit.
+        emptyOutDir: true,
+      },
     };
   }
 
@@ -40,6 +49,9 @@ export default defineConfig(({ isSsrBuild }) => {
   return mergeConfig(getViteConfig({ clientRoot }), {
     plugins: [tailwindcss()],
     build: {
+      outDir: path.join(outDir, 'client'),
+      // outDir sits outside Vite's root, so this must be explicit.
+      emptyOutDir: true,
       rollupOptions: {
         input: path.join(clientRoot, 'index.html'),
       },
