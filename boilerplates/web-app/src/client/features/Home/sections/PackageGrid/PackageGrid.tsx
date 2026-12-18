@@ -40,7 +40,7 @@ const PACKAGES: PackageCard[] = [
     role: 'UI library',
     description:
       'Radix-backed primitives on Tailwind v4 with an OKLCH token sheet and a ThemeProvider for light/dark.',
-    usedIn: 'src/client/sections/',
+    usedIn: 'src/client/features/Home/sections/',
     kind: 'runtime',
   },
   {
@@ -48,7 +48,7 @@ const PACKAGES: PackageCard[] = [
     role: 'Behaviour',
     description:
       'Typed hooks for fetching, debouncing, toggling, key presses and connectivity.',
-    usedIn: 'src/client/sections/',
+    usedIn: 'src/client/features/Home/sections/',
     kind: 'runtime',
   },
   {
