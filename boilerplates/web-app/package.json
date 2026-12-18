@@ -20,6 +20,7 @@
     "build:client": "vite build",
     "build:server": "vite build --ssr entry-server.tsx --outDir dist/server",
     "start": "NODE_ENV=production tsx src/server/index.ts",
+    "serve": "yarn build && yarn start",
     "clean": "rimraf src/client/dist dist",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",

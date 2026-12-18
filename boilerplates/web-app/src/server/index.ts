@@ -1,5 +1,7 @@
+import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import express from 'express';
 import { configureApp, runApp } from '@dhruv-m-patel/web-app';
 import { createApiApp } from './api/index.js';
 
@@ -19,6 +21,29 @@ const clientRoot = path.join(projectRoot, 'src', 'client');
 const mode =
   process.env.NODE_ENV === 'development' ? 'development' : 'production';
 const port = Number(process.env.PORT ?? 3000);
+
+const clientDist = path.join(clientRoot, 'dist', 'client');
+const serverBundle = path.join(clientRoot, 'dist', 'server', 'entry-server.js');
+
+/**
+ * Production serves only built output. Fail fast with an actionable message
+ * rather than letting `configureApp` surface a bare ENOENT on the first
+ * request.
+ */
+if (mode === 'production') {
+  const missing = [path.join(clientDist, 'index.html'), serverBundle].filter(
+    (f) => !existsSync(f)
+  );
+
+  if (missing.length > 0) {
+    console.error('Cannot start: the production build is missing.\n');
+    for (const f of missing) {
+      console.error(`  not found: ${path.relative(projectRoot, f)}`);
+    }
+    console.error('\nRun `yarn build` first, or `yarn dev` for development.');
+    process.exit(1);
+  }
+}
 
 /**
  * The SSR server, built with @dhruv-m-patel/web-app.
@@ -43,6 +68,22 @@ const app = configureApp({
    */
   viteConfig: { configFile: path.join(projectRoot, 'vite.config.ts') },
   setup: (ssrApp) => {
+    if (mode === 'production') {
+      /**
+       * Assets are content-hashed by Vite, so their URLs change whenever the
+       * bytes do and they can be cached permanently. Registered here because
+       * `setup` runs before configureApp's own express.static, which serves
+       * dist/client with no caching headers at all.
+       */
+      ssrApp.use(
+        '/assets',
+        express.static(path.join(clientDist, 'assets'), {
+          immutable: true,
+          maxAge: '1y',
+          index: false,
+        })
+      );
+    }
     ssrApp.use(createApiApp(projectRoot));
   },
 });
