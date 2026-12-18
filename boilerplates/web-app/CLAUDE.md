@@ -228,6 +228,15 @@ broken.
 - Vite's root is `src/client`, and `configureApp` derives every production path
   from it, so build output lands in `src/client/dist/`. Do not "tidy" that to
   the package root — it breaks the production template lookup.
+- **Production serves built output only.** `start` never compiles client code;
+  it reads `src/client/dist/`. The preflight check in `src/server/index.ts`
+  must stay — without it a missing build surfaces as a bare ENOENT on the first
+  request instead of an actionable message at startup. Yarn 4 does not run
+  `pre` scripts, so `serve` chains `build && start` explicitly.
+- **The `/assets` static handler in `setup()` must stay.** Vite content-hashes
+  those filenames, so they are safe to cache permanently, and `configureApp`'s
+  own `express.static` sets no caching headers at all (`max-age=0`). Registering
+  ours in `setup` works because `setup` runs before that middleware.
 - **`src/server/index.ts` must keep passing
   `viteConfig: { configFile: <projectRoot>/vite.config.ts }`.** Vite resolves
   its config relative to `root`, which is `src/client`, while the config lives

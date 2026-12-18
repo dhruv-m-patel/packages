@@ -110,9 +110,25 @@ yarn dev        # http://localhost:3000
 Production:
 
 ```bash
-yarn build      # dist/client + dist/server
-yarn start
+yarn build      # src/client/dist/{client,server}
+yarn start      # serves the built output only
+# or, in one step:
+yarn serve      # build && start
 ```
+
+`start` runs built output exclusively — it does not compile anything on the
+fly. If the build is missing it exits immediately naming the files it expected,
+rather than failing on the first request. Yarn 4 does not run `pre` scripts, so
+the chaining in `serve` is explicit.
+
+What production gives you that `dev` does not:
+
+| | dev | start |
+| --- | --- | --- |
+| Client JS/CSS | transformed per request by Vite | minified, content-hashed, gzipped |
+| SSR bundle | `ssrLoadModule` per request | pre-built and minified (203 kB vs 366 kB unminified) |
+| Asset caching | none | `Cache-Control: public, max-age=31536000, immutable` |
+| HMR client | injected | absent |
 
 ## Request flow
 
