@@ -1,97 +1,254 @@
 # CLAUDE.md — web-app boilerplate
 
-Contract for AI agents working in `boilerplates/web-app`. Read this before
-adding or moving any file here. It overrides general habits; where it is silent,
-fall back to the repo root `CLAUDE.md`.
+**This file is a contract, not advice.** It defines where every file in this
+package goes and what must accompany it. Agents working here follow it exactly;
+a change that violates it is incomplete, not a stylistic difference.
 
-## Non-negotiable: folder-per-component
+Precedence: this file wins inside `boilerplates/web-app`. The repo root
+`CLAUDE.md` governs everything it does not mention.
 
-Every `.tsx` component lives in its own folder with exactly four files:
+---
+
+## 1. The canonical tree
+
+This is the current, complete layout. Every rule below is derivable from it. If
+a change makes the real tree stop matching this shape, the change is wrong.
 
 ```
-ComponentName/
-├── ComponentName.tsx          the component, default export
-├── ComponentName.stories.tsx  fixtures + named story exports
-├── ComponentName.test.tsx     imports the stories, asserts on them
-└── index.ts                   export { default } from './ComponentName';
+boilerplates/web-app/
+├── api/
+│   └── api.yaml                    OpenAPI contract. The ONLY spec file.
+├── src/
+│   ├── client/                     Ships to the browser. Vite's root.
+│   │   ├── index.html              SSR template
+│   │   ├── entry-client.tsx        hydrateRoot
+│   │   ├── entry-server.tsx        render(url) => { html, head }
+│   │   ├── entry-server.test.ts    SSR contract (Node env)
+│   │   ├── App.tsx                 Providers only. No markup.
+│   │   ├── components/             Shared by 2+ features
+│   │   │   ├── SiteHeader/
+│   │   │   └── SiteFooter/
+│   │   ├── features/               One folder per page/route
+│   │   │   └── Home/
+│   │   │       ├── Home.tsx
+│   │   │       ├── Home.stories.tsx
+│   │   │       ├── Home.test.tsx
+│   │   │       ├── index.ts
+│   │   │       └── sections/       Parts of THIS page only
+│   │   │           ├── Hero/
+│   │   │           ├── PackageGrid/
+│   │   │           ├── ComponentShowcase/
+│   │   │           ├── HooksShowcase/
+│   │   │           ├── ApiSection/
+│   │   │           └── Faq/
+│   │   └── styles/
+│   │       └── theme.css           Tailwind entry + library tokens
+│   └── server/                     Runs in Node
+│       ├── index.ts                configureApp + runApp. The entrypoint.
+│       └── api/
+│           ├── index.ts            express-app factory + validator wiring
+│           ├── widgets.ts          Handlers + data for one resource
+│           └── widgets.test.ts     Route tests for that resource
+├── CLAUDE.md
+├── readme.md
+├── eslint.config.js
+├── tsconfig.json
+├── vite.config.ts
+├── vitest.config.ts
+└── vitest.setup.ts
 ```
 
-Rules:
+There is no `tests/` directory. There never will be. See §5.
 
-- **Never import the implementation file across a folder boundary.** Consumers
-  import the folder (`import SiteHeader from '../SiteHeader'`), which resolves
-  through `index.ts`. Only the three sibling files may import
-  `./ComponentName`.
-- **`index.ts` is the seam.** It is a one-line re-export today. When a component
-  later needs wiring (a context, a data hook, a provider), that wiring goes in
-  `index.ts` so the component file stays presentational and story-able.
-- **Stories own the fixtures.** Props, seed data, and stubs are defined in the
-  stories file and exported. The test imports them. Never duplicate fixture data
-  into a test — if the test needs a value, export it from the stories file.
-- **Tests import stories, not the component**, wherever a story already covers
-  the case. That is what keeps the two from drifting.
-- A component with no behaviour still gets all four files. The story is the
-  render contract.
+---
 
-Adding a component without its stories and test is incomplete work. Do not do
-it and note it as a follow-up.
+## 2. The four-file rule
 
-## Where files go
+**Every `.tsx` component is a folder of exactly four files.** No exceptions —
+not for small components, not for static ones, not for "I'll add tests later".
 
-| Thing                  | Location                                                            |
-| ---------------------- | ------------------------------------------------------------------- |
-| Shared across features | `src/client/components/<Name>/`                                     |
-| Belongs to one page    | `src/client/features/<Feature>/sections/<Name>/`                    |
-| A page itself          | `src/client/features/<Feature>/` (`<Feature>.tsx` + the four files) |
-| Server entrypoint      | `src/server/index.ts`                                               |
-| API routes             | `src/server/api/<resource>.ts`                                      |
-| API contract           | `api/api.yaml`                                                      |
-| Browser-only widget    | wrap it in `ClientOnly` from `@dhruv-m-patel/react-components`      |
+```
+<Name>/
+├── <Name>.tsx          the component. default export.
+├── <Name>.stories.tsx  fixtures + named story exports
+├── <Name>.test.tsx     imports the stories, asserts on them
+└── index.ts            export { default } from './<Name>';
+```
 
-Promote a component from `sections/` to `components/` the moment a second
-feature needs it. Do not import across features.
+Copy this exactly:
 
-## Tests
+```ts
+// index.ts
+export { default } from './Hero';
+```
 
-- **Co-located, always.** A test sits beside its subject. There is no `tests/`
-  directory; do not create one.
-- **API routes** are tested with `supertest` against `createApiApp`, in
-  `src/server/api/<resource>.test.ts`. Cover the success shape, the error shape,
-  and that the validator refuses an undeclared path.
-- **Component tests opt into jsdom** with a first-line docblock:
-  `// @vitest-environment jsdom`. The Vitest default is `node` on purpose.
-- **Never change the default environment to jsdom.** `entry-server.test.ts`
-  asserts that browser globals stay out of the server render. Under jsdom
-  `window` exists, so those guards would pass while testing nothing.
-- New jsdom gaps get stubbed in `vitest.setup.ts`, guarded by
-  `typeof window !== 'undefined'`, with a comment saying which library needs it.
-  `matchMedia` and `ResizeObserver` are already stubbed.
+```tsx
+// Hero.stories.tsx
+import Hero from './Hero';
 
-## SSR constraints
+export default { title: 'Home/Hero', component: Hero };
+
+export const Default = () => <Hero />;
+```
+
+```tsx
+// Hero.test.tsx
+// @vitest-environment jsdom
+import { render, screen } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
+import * as stories from './Hero.stories';
+
+describe('Hero', () => {
+  it('renders', () => {
+    render(<stories.Default />);
+    expect(screen.getByRole('heading')).toBeInTheDocument();
+  });
+});
+```
+
+Naming is mechanical: the folder, the three prefixes, and the component's
+export name are the same PascalCase string. `Hero/Hero.tsx` exports `Hero`.
+Never `Hero/index.tsx`. Never `hero/Hero.tsx`.
+
+### Why four files, so you can reason about edge cases
+
+- **`index.ts` is the seam.** Today it re-exports. When the component later
+  needs wiring — a context, a data hook, a provider — that wiring goes _here_,
+  so `<Name>.tsx` stays presentational and therefore story-able. Never put
+  wiring in the component file to "save a file".
+- **Stories own the fixtures.** Props, seed data, stubs and expected-value
+  lists are defined in the stories file and exported from it. The test imports
+  them. This is the whole point: fixtures live in one place, so a change to the
+  component forces a change to the stories, which the test immediately sees.
+- **Tests import stories, not the component**, for any case a story covers.
+  That is what stops the two drifting.
+
+### Fixtures that are not render output
+
+Export them from the stories file as plain constants, and assert against them:
+
+```tsx
+// PackageGrid.stories.tsx
+export const EXPECTED_PACKAGES = ['web-app', 'express-app' /* … */];
+
+// PackageGrid.test.tsx
+for (const name of stories.EXPECTED_PACKAGES) {
+  expect(screen.getByText(name)).toBeInTheDocument();
+}
+```
+
+Never retype a fixture value inside a test. If the test needs it, the stories
+file exports it.
+
+---
+
+## 3. Placement: what you are adding → where it goes
+
+| You are adding                  | Path                                        | Files to create                                                                 |
+| ------------------------------- | ------------------------------------------- | ------------------------------------------------------------------------------- |
+| A part of the Home page         | `src/client/features/Home/sections/<Name>/` | all four                                                                        |
+| A component used by 2+ features | `src/client/components/<Name>/`             | all four                                                                        |
+| A new page                      | `src/client/features/<Feature>/`            | all four, named `<Feature>.*`, plus `sections/`                                 |
+| An API resource                 | `src/server/api/<resource>.ts`              | handlers + `<resource>.test.ts`, and paths in `api/api.yaml`                    |
+| Server wiring                   | `src/server/index.ts`                       | —                                                                               |
+| A browser-only widget           | wherever it belongs above                   | wrap it in `ClientOnly` from `@dhruv-m-patel/react-components`                  |
+| A global style token            | `src/client/styles/theme.css`               | —                                                                               |
+| A jsdom polyfill                | `vitest.setup.ts`                           | guarded by `typeof window !== 'undefined'`, with a comment naming what needs it |
+
+**Promotion rule.** A section starts in `features/<Feature>/sections/`. The
+moment a _second_ feature needs it, move the whole folder to
+`src/client/components/` and update importers. Do not import across features;
+do not pre-emptively put something in `components/` because it "feels shared".
+
+---
+
+## 4. Import rules
+
+1. **Import the folder, never the implementation file.**
+   `import Hero from './sections/Hero'` — correct.
+   `import Hero from './sections/Hero/Hero'` — forbidden.
+   Only `<Name>.stories.tsx` and `<Name>.test.tsx` may import `./<Name>`.
+2. **Never import across features.** `features/A` must not reach into
+   `features/B`. Shared code goes to `components/`.
+3. **`src/client` must not import from `src/server`,** and the reverse holds
+   too. The only thing they share is the HTTP contract in `api/api.yaml`.
+4. **Prefer the published packages over local reimplementation.** If
+   `@dhruv-m-patel/react-components` or `@dhruv-m-patel/react-hooks` already
+   provides it, use theirs. A local helper that duplicates a package export is
+   a defect — `ClientOnly` lives in the component library for exactly this
+   reason.
+
+---
+
+## 5. Tests
+
+- **Co-located, always.** A test sits beside its subject, inside the same
+  folder. **Do not create a `tests/` directory**, and do not move tests into
+  one.
+- **Component tests** are `<Name>.test.tsx` in the component folder, first line
+  `// @vitest-environment jsdom`.
+- **API route tests** are `<resource>.test.ts` beside the handlers, using
+  `supertest` against `createApiApp`. Cover at minimum: the success shape, the
+  error shape, and that the validator refuses a path the spec does not declare.
+- **Never change the Vitest default environment to jsdom.** It is `node` on
+  purpose: `entry-server.test.ts` asserts browser globals stay out of the
+  server render, and under jsdom `window` exists, so those assertions would
+  pass while testing nothing.
+
+---
+
+## 6. Prohibited
+
+Doing any of these means the change is rejected, regardless of whether it
+works:
+
+- Creating a `.tsx` component outside a folder of its own.
+- Creating a component folder with fewer than four files.
+- Naming a component file `index.tsx`.
+- Importing `<Name>/<Name>` from outside that folder.
+- Duplicating a fixture value into a test instead of exporting it from stories.
+- Creating a `tests/` directory.
+- Flipping the Vitest default environment to jsdom.
+- Adding a second spec file alongside `api/api.yaml`.
+- Adding a dependency without justifying it (see §8).
+
+---
+
+## 7. Constraints that outrank preference
+
+These are not organizational, but a reorganization that breaks them is still
+broken.
 
 - `src/client/entry-server.tsx` must keep exporting
-  `render(url) => { html, head }`. That signature is the contract
+  `render(url) => { html, head }`. That signature is what
   `@dhruv-m-patel/web-app` calls.
-- Anything touching `window`, `navigator`, or timers during render goes behind
-  `ClientOnly` from `@dhruv-m-patel/react-components`. `useEventListener`
-  throws on the server; `useOnline` does not throw but causes a hydration
-  mismatch.
+- Anything reading `window`, `navigator` or timers **during render** goes
+  behind `ClientOnly`. `useEventListener` throws on the server; `useOnline`
+  does not throw but causes a hydration mismatch.
 - Vite's root is `src/client`, and `configureApp` derives every production path
-  from it. Build output therefore lands in `src/client/dist/`. Do not "fix" that
-  by moving `dist` to the package root — it would break the production template
-  lookup.
+  from it, so build output lands in `src/client/dist/`. Do not "tidy" that to
+  the package root — it breaks the production template lookup.
+- The `@source` lines in `theme.css` are load-bearing. `react-components` is
+  consumed pre-built, so without them Tailwind generates none of its utility
+  classes and the UI silently renders unstyled.
 
-## Styling
+---
 
-- Tailwind v4, entry at `src/client/styles/theme.css`.
-- The `@source` lines pointing at `react-components/dist` are load-bearing. The
-  library is consumed pre-built, so without them Tailwind generates none of its
-  utility classes and the UI silently renders unstyled. Both a local and a
-  hoisted path are listed because package managers differ.
+## 8. Dependencies
 
-## Verifying
+Everything added here is inherited by everyone who copies this template. Before
+adding one, answer: _would a consumer of this template want this?_ If the
+answer is "it was convenient for me", do not add it.
 
-Run from the repo root. All four must pass before a change is considered done:
+Storybook is deliberately **absent**. The story files are plain CSF-shaped
+modules, so a catalogue tool can be introduced later as config, without
+rewriting a single file. Do not add Storybook to make stories "real".
+
+---
+
+## 9. Definition of done
+
+A change is done when all of these pass, from the repo root:
 
 ```bash
 yarn workspace web-app run typecheck
@@ -100,17 +257,40 @@ yarn workspace web-app run test
 yarn workspace web-app run build
 ```
 
-Rendering is not provable by the build alone. For any change to styling or page
-structure, start the server and look at it:
+Plus these structural checks, which catch contract violations the compiler
+cannot:
+
+```bash
+cd boilerplates/web-app
+
+# 1. Every component folder has all four files. PascalCase folders are
+#    components; lowercase ones (components/, sections/, features/, styles/)
+#    are containers and are skipped.
+for d in $(find src/client -mindepth 1 -type d -not -path '*/dist/*' \
+           | grep -E '/[A-Z][A-Za-z]*$'); do
+  n=$(basename "$d")
+  for f in "$n.tsx" "$n.stories.tsx" "$n.test.tsx" index.ts; do
+    [ -f "$d/$f" ] || echo "MISSING $d/$f"
+  done
+done
+
+# 2. No deep imports across folder boundaries (importing <Name>/<Name>).
+python3 - <<'EOF'
+import re, pathlib
+bad = [f"{f}: {m.group(1)}"
+       for f in pathlib.Path('src').rglob('*.ts*')
+       for m in re.finditer(r"from '([^']+)'", f.read_text())
+       if (p := m.group(1).split('/'))[-1:] == p[-2:-1] and p[-1][:1].isupper()]
+print('\n'.join(bad) if bad else '(no deep imports)')
+EOF
+
+# 3. No tests directory.
+[ -d tests ] && echo "tests/ MUST NOT EXIST" || echo "(absent, correct)"
+```
+
+For any change to styling or page structure, the build passing is **not**
+sufficient evidence. Start the server and look at the page:
 
 ```bash
 yarn workspace web-app run dev     # or: build && start
 ```
-
-## Dependencies
-
-This is a template; every dependency added here is inherited by everyone who
-copies it. Do not add one without a reason that survives the question "would a
-consumer of this template want this?". Storybook was deliberately **not**
-added — the story files are plain CSF-shaped modules so a catalogue tool can be
-introduced later without rewriting them.
