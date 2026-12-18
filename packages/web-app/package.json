@@ -66,13 +66,13 @@
     "rimraf": "^5.0.10",
     "supertest": "^7.0.0",
     "typescript": "^5.7.3",
-    "vite": "^6.0.0",
+    "vite": "^6.4.6",
     "vitest": "^3.0.0"
   },
   "peerDependencies": {
     "@vitejs/plugin-react": "^4.0.0",
     "express": ">= 4",
-    "vite": "^6.0.0"
+    "vite": "^6.4.6"
   },
   "publishConfig": {
     "access": "public"
