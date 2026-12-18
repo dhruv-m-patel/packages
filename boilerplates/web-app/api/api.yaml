@@ -6,10 +6,10 @@ info:
     Demonstrates @dhruv-m-patel/express-app mounted as a sub-application under
     the SSR server with app.use('/api', apiApp).
 servers:
-  # Required, not cosmetic. express-openapi-validator matches requests against
-  # req.originalUrl ('/api/widgets'), NOT the mount-stripped req.url
-  # ('/widgets') -- see openapi.metadata.js. Without this server entry supplying
-  # the /api base path, every route under the mount 404s with "not found".
+  # Required, not cosmetic. It tells express-openapi-validator that this spec
+  # governs /api/* and nothing else, so every other path falls through to the
+  # SSR catch-all instead of being rejected as "not found". Paths below are
+  # written relative to this base path.
   - url: /api
 paths:
   /widgets:

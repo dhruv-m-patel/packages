@@ -37,7 +37,7 @@ function createApiApp(): Application {
   return configureApi({
     appName: 'web-app-boilerplate-api',
     apiOptions: {
-      apiSpec: path.join(clientRoot, 'api.yaml'),
+      apiSpec: path.join(clientRoot, 'api', 'api.yaml'),
       specType: 'openapi',
       validateResponses: true,
     },
