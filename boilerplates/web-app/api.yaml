@@ -4,10 +4,13 @@ info:
   version: 1.0.0
   description: >
     Demonstrates @dhruv-m-patel/express-app mounted as a sub-application under
-    the SSR server. Paths here are written WITHOUT the /api prefix on purpose:
-    the sub-app is mounted with app.use('/api', apiApp), so Express strips /api
-    before the request reaches express-openapi-validator. The browser calls
-    /api/widgets; the validator sees /widgets.
+    the SSR server with app.use('/api', apiApp).
+servers:
+  # Required, not cosmetic. express-openapi-validator matches requests against
+  # req.originalUrl ('/api/widgets'), NOT the mount-stripped req.url
+  # ('/widgets') -- see openapi.metadata.js. Without this server entry supplying
+  # the /api base path, every route under the mount 404s with "not found".
+  - url: /api
 paths:
   /widgets:
     get:
