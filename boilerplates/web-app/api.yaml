@@ -1,0 +1,73 @@
+openapi: 3.0.3
+info:
+  title: web-app boilerplate API
+  version: 1.0.0
+  description: >
+    Demonstrates @dhruv-m-patel/express-app mounted as a sub-application under
+    the SSR server. Paths here are written WITHOUT the /api prefix on purpose:
+    the sub-app is mounted with app.use('/api', apiApp), so Express strips /api
+    before the request reaches express-openapi-validator. The browser calls
+    /api/widgets; the validator sees /widgets.
+paths:
+  /widgets:
+    get:
+      operationId: listWidgets
+      summary: List demo widgets rendered by the page's data table
+      responses:
+        '200':
+          description: A list of widgets
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [widgets]
+                properties:
+                  widgets:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Widget'
+  /widgets/{id}:
+    get:
+      operationId: getWidget
+      summary: Fetch a single widget, used to demonstrate a 404 from the validator
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: The widget
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Widget'
+        '404':
+          description: No widget with that id
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+components:
+  schemas:
+    Widget:
+      type: object
+      required: [id, name, status, downloads]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        status:
+          type: string
+          enum: [stable, beta, deprecated]
+        downloads:
+          type: integer
+          minimum: 0
+    Error:
+      type: object
+      required: [message]
+      properties:
+        message:
+          type: string

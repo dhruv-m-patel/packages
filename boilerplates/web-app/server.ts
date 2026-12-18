@@ -1,0 +1,94 @@
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+import { configureApp as configureApi } from '@dhruv-m-patel/express-app';
+import { configureApp, runApp } from '@dhruv-m-patel/web-app';
+import type { Application, Request, Response } from 'express';
+
+const clientRoot = fileURLToPath(new URL('.', import.meta.url));
+const mode =
+  process.env.NODE_ENV === 'development' ? 'development' : 'production';
+
+interface Widget {
+  id: string;
+  name: string;
+  status: 'stable' | 'beta' | 'deprecated';
+  downloads: number;
+}
+
+const WIDGETS: Widget[] = [
+  { id: 'button', name: 'Button', status: 'stable', downloads: 48210 },
+  { id: 'dialog', name: 'Dialog', status: 'stable', downloads: 31044 },
+  { id: 'command', name: 'Command', status: 'beta', downloads: 12887 },
+  { id: 'resizable', name: 'Resizable', status: 'beta', downloads: 9310 },
+  { id: 'input-otp', name: 'InputOTP', status: 'stable', downloads: 7725 },
+  { id: 'flex-grid', name: 'FlexGrid', status: 'deprecated', downloads: 1402 },
+];
+
+/**
+ * The JSON API, built with @dhruv-m-patel/express-app.
+ *
+ * `apiOptions` turns on express-openapi-validator (request AND response
+ * validation) plus Swagger UI. Because this whole app is mounted under /api
+ * below, express-app's hardcoded /api/docs route ends up at /api/api/docs --
+ * see readme.md. Keeping the validator scoped to the /api subtree is the point:
+ * it can never see, and therefore never reject, an SSR route.
+ */
+function createApiApp(): Application {
+  return configureApi({
+    appName: 'web-app-boilerplate-api',
+    apiOptions: {
+      apiSpec: path.join(clientRoot, 'api.yaml'),
+      specType: 'openapi',
+      validateResponses: true,
+    },
+    setup: (api) => {
+      api.get('/widgets', (_req: Request, res: Response) => {
+        res.json({ widgets: WIDGETS });
+      });
+
+      api.get('/widgets/:id', (req: Request, res: Response) => {
+        const widget = WIDGETS.find((w) => w.id === req.params.id);
+        if (!widget) {
+          res
+            .status(404)
+            .json({ message: `No widget with id ${req.params.id}` });
+          return;
+        }
+        res.json(widget);
+      });
+    },
+  });
+}
+
+/**
+ * The SSR server, built with @dhruv-m-patel/web-app.
+ *
+ * `configureApp` already wires cors, compression, cookie-parser, body parsers,
+ * morgan, request tracing, /health and the terminal error handler. The `setup`
+ * hook runs BEFORE the SSR catch-all is installed, which is why mounting the
+ * API here works: /api/* matches first, everything else falls through to the
+ * React page.
+ */
+const app = configureApp({
+  appName: 'web-app-boilerplate',
+  mode,
+  clientRoot,
+  serverEntry: 'src/entry-server.tsx',
+  templateHtml: 'index.html',
+  sessionSecret: process.env.SESSION_SECRET,
+  setup: (ssrApp) => {
+    ssrApp.use('/api', createApiApp());
+  },
+});
+
+runApp(app, {
+  appName: 'web-app-boilerplate',
+  port: Number(process.env.PORT ?? 3000),
+  callback: () => {
+    console.log(`  mode:    ${mode}`);
+    console.log('  page:    http://localhost:3000/');
+    console.log('  api:     http://localhost:3000/api/widgets');
+    console.log('  docs:    http://localhost:3000/api/api/docs');
+    console.log('  health:  http://localhost:3000/health');
+  },
+});
