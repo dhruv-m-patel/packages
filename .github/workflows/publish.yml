@@ -38,5 +38,10 @@ jobs:
         with:
           version: yarn changeset version
           publish: yarn publish
+          # The publish script tags released packages itself, idempotently.
+          # Leaving this on would make the action parse `changeset tag` output
+          # and push a tag for every package, including unchanged ones whose
+          # tags already exist — which fails the whole run.
+          createGithubReleases: false
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
