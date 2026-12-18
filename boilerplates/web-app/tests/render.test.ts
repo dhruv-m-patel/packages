@@ -9,9 +9,13 @@ describe('entry-server render', () => {
     expect(head).toContain('<meta name="description"');
   });
 
-  it('server-renders without touching browser globals', async () => {
-    // Regression guard: useOnline and useEventListener read navigator/window
-    // during render. If either is called outside <ClientOnly>, this throws.
+  it('keeps browser-global hooks out of the server render', async () => {
+    // Regression guard. useEventListener defaults its target to `window`, which
+    // is undefined in Node, so rendering it outside <ClientOnly> throws.
+    // useOnline would not throw but would render the offline branch and then
+    // flip on hydration. Neither should reach the server render.
+    const { html } = await render('/');
     await expect(render('/')).resolves.toBeDefined();
+    expect(html).not.toContain('offline');
   });
 });

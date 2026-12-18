@@ -60,22 +60,38 @@ GET /            ──> same stack, falls through setup() to the SSR catch-all
 
 ## Three things worth knowing
 
-**1. Swagger lands at `/api/api/docs`.** `express-app` hardcodes its Swagger
-route at `/api/docs`, and this app is mounted at `/api`, so the prefix appears
-twice. Mounting at the root would fix the URL but would put
-express-openapi-validator in front of the SSR routes, where it rejects any path
-absent from the spec. Keeping the validator scoped to the `/api` subtree is
-worth the ugly docs URL.
+**1. Swagger lands at `/api/api/docs`, and `api.yaml` needs a `servers` entry.**
+`express-app` hardcodes its Swagger route at `/api/docs`, and this app is mounted
+at `/api`, so the prefix appears twice. Mounting at the root would fix the URL
+but would put express-openapi-validator in front of the SSR routes, where it
+rejects any path absent from the spec.
 
-For the same reason the paths in `api.yaml` are written **without** the `/api`
-prefix: Express strips the mount path before the validator sees the request.
+The `servers: [{ url: /api }]` block in `api.yaml` is load-bearing, not
+decoration. express-openapi-validator matches requests against
+`req.originalUrl` (`/api/widgets`), **not** the mount-stripped `req.url`
+(`/widgets`) — see `openapi.metadata.js`. Without that base path every route
+under the mount returns `{"message":"not found"}` with a 404. `express-app`'s
+`apiOptions` does not expose the validator's `useRequestUrl` flag, so the spec
+has to carry the prefix.
 
-**2. Two hooks cannot be server-rendered.** `useOnline` calls
-`useState(navigator.onLine)` during render, and `useEventListener` has
-`element: HTMLElement | Window = window` as a default argument — both are
-evaluated while rendering, so both throw on the server. Anything using them sits
-behind `src/ClientOnly.tsx`. Every other hook in the package only reaches for
-the DOM inside `useEffect` and server-renders fine.
+One consequence: the validator now owns everything under `/api`, so `/api/docs`
+(without the doubled prefix) returns a 404 JSON body rather than falling through
+to the SSR page.
+
+**2. Two hooks must not reach the server render**, for different reasons on
+Node 22:
+
+- `useEventListener` takes `element: HTMLElement | Window = window` as a default
+  argument. `window` is undefined in Node, so server rendering **throws**
+  `window is not defined`.
+- `useOnline` calls `useState(navigator.onLine)`. Node 22 *does* define a global
+  `navigator`, so this does **not** throw — `onLine` is `undefined`, the server
+  renders the offline branch, and the client then renders the online branch.
+  That is a hydration mismatch, not a crash.
+
+Both sit behind `src/ClientOnly.tsx`, and `tests/render.test.ts` guards it.
+Every other hook in the package reaches for the DOM only inside `useEffect` and
+server-renders fine.
 
 **3. Tailwind must be told to scan the component library.**
 `react-components` is consumed pre-built, so its utility classes live in
