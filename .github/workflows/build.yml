@@ -4,24 +4,15 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Setup node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version-file: '.nvmrc'
 
       - name: Enable corepack (yarn 4)
         run: corepack enable
-
-      - name: Grant access to package registry
-        run: |
-          yarn config set npmScopes.dhruv-m-patel.npmRegistryServer "https://registry.npmjs.org"
-          yarn config set npmScopes.dhruv-m-patel.npmAlwaysAuth true
-          yarn config set npmScopes.dhruv-m-patel.npmAuthToken $NPM_TOKEN
-        env:
-          NPM_TOKEN: ${{secrets.NPM_TOKEN}}
-          CI: true
 
       - name: Install packages
         run: yarn install --immutable
