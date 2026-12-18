@@ -25,6 +25,9 @@ export default defineConfig(({ isSsrBuild }) => {
       root: clientRoot,
       appType: 'custom',
       plugins: [react(), tailwindcss()],
+      // Vite leaves SSR bundles unminified by default. This one is imported on
+      // every cold start of the production server, so minify it too.
+      build: { minify: true },
     };
   }
 
