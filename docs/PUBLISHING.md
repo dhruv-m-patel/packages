@@ -225,26 +225,22 @@ OIDC. The OIDC exchange returns 404 for an unknown package name, Yarn gets no to
 publish fails.
 
 `yarn workspaces foreach` **aborts on the first failing workspace**, and workspaces run in
-alphabetical order — so one unpublishable package stops every later one from publishing. The
-publish invocations therefore exclude the packages that have never been published:
+alphabetical order, so one unpublishable package stops every later one from publishing. Every
+publishable workspace must therefore already exist on npm before a publish run, or that run
+ships nothing.
 
-```
---exclude '@dhruv-m-patel/eslint-config-core' --exclude '@dhruv-m-patel/eslint-config-web'
-```
-
-To bootstrap one of them and remove it from that list:
+To bootstrap a new package:
 
 ```bash
 nvm use
 yarn npm login                      # scope: dhruv-m-patel
-yarn workspace @dhruv-m-patel/eslint-config-core npm publish --access public
+yarn workspace @dhruv-m-patel/<name> npm publish --access public
 ```
 
-Then on npmjs.com open the package → Settings → Publishing access → Add trusted publisher →
+Then on npmjs.com open the package -> Settings -> Publishing access -> Add trusted publisher ->
 GitHub Actions, with organization `dhruv-m-patel`, repository `packages`, and the workflow
-filename (`publish.yml`, and one entry each for `release-beta.yml` / `release-snapshot.yml` if
-those paths should work too). Finally delete that package's `--exclude` from `package.json`,
-`release-beta.yml` and `release-snapshot.yml`.
+filename (`publish.yml`, plus one entry each for `release-beta.yml` / `release-snapshot.yml` if
+those paths should work too).
 
 A newly created trusted publisher configuration must complete its first successful publish
 within 2 days, so configure it close to when you intend to release.
