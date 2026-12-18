@@ -16,9 +16,13 @@ boilerplates/web-app/
 │   │   ├── index.html        SSR template. Vite's root is THIS directory.
 │   │   ├── entry-client.tsx  hydrateRoot
 │   │   ├── entry-server.tsx  render(url) -> { html, head }
-│   │   ├── App.tsx           Page composition — reads as an outline
-│   │   ├── sections/         One file per page section
-│   │   ├── components/       Shared client helpers (ClientOnly)
+│   │   ├── App.tsx           Providers only — wraps the active feature
+│   │   ├── features/         One folder per feature/route
+│   │   │   └── Home/
+│   │   │       ├── index.tsx     Page composition, reads as an outline
+│   │   │       └── sections/     One file per section of that page
+│   │   ├── components/       Shared across features (SiteHeader,
+│   │   │                     SiteFooter, ClientOnly)
 │   │   └── styles/theme.css  Tailwind entry + library token sheet
 │   └── server/               Everything that runs in Node.
 │       ├── index.ts          configureApp + runApp (the entrypoint)
@@ -34,7 +38,9 @@ Where to add things:
 
 | You want to… | Edit |
 | --- | --- |
-| Add a page section | `src/client/sections/`, then compose it in `App.tsx` |
+| Add a section to the home page | `src/client/features/Home/sections/`, then compose it in `features/Home/index.tsx` |
+| Add another page | a new folder under `src/client/features/` |
+| Add something shared across pages | `src/client/components/` |
 | Add an API route | `src/server/api/`, and declare it in `api/api.yaml` |
 | Change server wiring | `src/server/index.ts` |
 | Add a browser-only widget | wrap it in `src/client/components/ClientOnly.tsx` |
@@ -50,8 +56,8 @@ Build output lands in `src/client/dist/` (`client/` and `server/`), because
 | --- | --- |
 | `@dhruv-m-patel/web-app` | `src/server/index.ts` (`configureApp`, `runApp`) and `vite.config.ts` (`getViteConfig`) |
 | `@dhruv-m-patel/express-app` | `server.ts` — the `/api` sub-app, with OpenAPI validation and Swagger UI |
-| `@dhruv-m-patel/react-components` | `src/client/sections/` — the page, plus `src/client/styles/theme.css` |
-| `@dhruv-m-patel/react-hooks` | `src/client/sections/` — `useFetch`, `useInputState`, `useDebounce`, `useToggle`, `useInterval`, `useKeyPress`, `usePreviousValue`, `useOnline` |
+| `@dhruv-m-patel/react-components` | `src/client/features/Home/sections/` — the page, plus `src/client/styles/theme.css` |
+| `@dhruv-m-patel/react-hooks` | `src/client/features/Home/sections/` — `useFetch`, `useInputState`, `useDebounce`, `useToggle`, `useInterval`, `useKeyPress`, `usePreviousValue`, `useOnline` |
 | `@dhruv-m-patel/eslint-config-core` | `eslint.config.js` — Node rules for `src/server` / `vite.config.ts` |
 | `@dhruv-m-patel/eslint-config-web` | `eslint.config.js` — React + a11y rules scoped to `src/client/**` |
 
