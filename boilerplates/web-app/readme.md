@@ -30,7 +30,7 @@ yarn dev        # http://localhost:3000
 | `/` | The SSR page |
 | `/api/widgets` | JSON, validated against `api.yaml` |
 | `/api/widgets/:id` | Single widget, 404s with a schema-checked error body |
-| `/api/api/docs` | Swagger UI (see the caveat below) |
+| `/api/docs` | Swagger UI |
 | `/health` | `{ status: 'ok', appName }`, mounted by `configureApp` |
 
 Production:
@@ -46,10 +46,13 @@ yarn start
 GET /api/widgets ──> web-app configureApp
                        │  cors, compression, cookies, body parsers,
                        │  morgan, requestTracing, /health
-                       └─ setup(app)  ──> app.use('/api', express-app app)
+                       └─ setup(app)  ──> app.use(express-app app)
+                                             ├─ /api/docs  (Swagger UI)
                                              └─ express-openapi-validator
+                                                scoped to /api/* by servers:
                                                 validates req AND res
-GET /            ──> same stack, falls through setup() to the SSR catch-all
+GET /            ──> same stack; validator ignores non-/api paths, so the
+                     request falls through setup() to the SSR catch-all
                        └─ vite.ssrLoadModule('src/entry-server.tsx')
                           render(url) -> { html, head }
                           injected into index.html placeholders
@@ -60,23 +63,22 @@ GET /            ──> same stack, falls through setup() to the SSR catch-all
 
 ## Three things worth knowing
 
-**1. Swagger lands at `/api/api/docs`, and `api.yaml` needs a `servers` entry.**
-`express-app` hardcodes its Swagger route at `/api/docs`, and this app is mounted
-at `/api`, so the prefix appears twice. Mounting at the root would fix the URL
-but would put express-openapi-validator in front of the SSR routes, where it
-rejects any path absent from the spec.
+**1. The API app is mounted at the root, not under `/api`.** `express-app`
+hardcodes its Swagger route at `/api/docs`. Mounting its app with
+`app.use('/api', apiApp)` would push that to `/api/api/docs`, so it is mounted
+with `app.use(apiApp)` instead and the routes carry the `/api` prefix
+themselves.
 
-The `servers: [{ url: /api }]` block in `api.yaml` is load-bearing, not
-decoration. express-openapi-validator matches requests against
-`req.originalUrl` (`/api/widgets`), **not** the mount-stripped `req.url`
-(`/widgets`) — see `openapi.metadata.js`. Without that base path every route
-under the mount returns `{"message":"not found"}` with a 404. `express-app`'s
-`apiOptions` does not expose the validator's `useRequestUrl` flag, so the spec
-has to carry the prefix.
+That works because `api/api.yaml` declares `servers: [{ url: /api }]`. The base
+path tells express-openapi-validator that the spec governs `/api/*` and nothing
+else, so any other path falls through to the SSR catch-all rather than being
+rejected as `not found`. Verified: `/` and `/some/other/page` both return the
+server-rendered page while `/api/widgets` is validated.
 
-One consequence: the validator now owns everything under `/api`, so `/api/docs`
-(without the doubled prefix) returns a 404 JSON body rather than falling through
-to the SSR page.
+The base path is load-bearing for a second reason — the validator matches
+against `req.originalUrl`, not a mount-stripped `req.url` (see
+`openapi.metadata.js`). `express-app`'s `apiOptions` does not expose the
+validator's `useRequestUrl` flag, so the spec has to carry the prefix.
 
 **2. Two hooks must not reach the server render**, for different reasons on
 Node 22:

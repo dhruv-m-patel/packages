@@ -28,10 +28,14 @@ const WIDGETS: Widget[] = [
  * The JSON API, built with @dhruv-m-patel/express-app.
  *
  * `apiOptions` turns on express-openapi-validator (request AND response
- * validation) plus Swagger UI. Because this whole app is mounted under /api
- * below, express-app's hardcoded /api/docs route ends up at /api/api/docs --
- * see readme.md. Keeping the validator scoped to the /api subtree is the point:
- * it can never see, and therefore never reject, an SSR route.
+ * validation) plus Swagger UI at /api/docs.
+ *
+ * This app is mounted at the ROOT of the SSR server, not under '/api'. Mounting
+ * it under '/api' would push express-app's hardcoded Swagger route to
+ * /api/api/docs. Mounting at the root keeps it at /api/docs, and the validator
+ * still only claims /api/* because api.yaml declares `servers: [{ url: /api }]`
+ * -- anything outside that base path falls through to the SSR catch-all.
+ * Routes therefore carry the /api prefix themselves.
  */
 function createApiApp(): Application {
   return configureApi({
@@ -42,11 +46,11 @@ function createApiApp(): Application {
       validateResponses: true,
     },
     setup: (api) => {
-      api.get('/widgets', (_req: Request, res: Response) => {
+      api.get('/api/widgets', (_req: Request, res: Response) => {
         res.json({ widgets: WIDGETS });
       });
 
-      api.get('/widgets/:id', (req: Request, res: Response) => {
+      api.get('/api/widgets/:id', (req: Request, res: Response) => {
         const widget = WIDGETS.find((w) => w.id === req.params.id);
         if (!widget) {
           res
@@ -77,7 +81,8 @@ const app = configureApp({
   templateHtml: 'index.html',
   sessionSecret: process.env.SESSION_SECRET,
   setup: (ssrApp) => {
-    ssrApp.use('/api', createApiApp());
+    // Mounted at the root on purpose -- see createApiApp above.
+    ssrApp.use(createApiApp());
   },
 });
 
@@ -91,7 +96,7 @@ runApp(app, {
     console.log(`  mode:    ${mode}`);
     console.log(`  page:    ${base}/`);
     console.log(`  api:     ${base}/api/widgets`);
-    console.log(`  docs:    ${base}/api/api/docs`);
+    console.log(`  docs:    ${base}/api/docs`);
     console.log(`  health:  ${base}/health`);
   },
 });
