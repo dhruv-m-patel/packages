@@ -20,7 +20,7 @@ import {
   usePreviousValue,
   useToggle,
 } from '@dhruv-m-patel/react-hooks';
-import ClientOnly from '../components/ClientOnly';
+import ClientOnly from '../../../components/ClientOnly';
 
 function HookCard({
   name,
