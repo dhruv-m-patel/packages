@@ -7,5 +7,6 @@
 /* Tailwind v4 only generates utilities for class names it can see in source.
    react-components is consumed pre-built, so its utility classes live inside
    dist/ and must be scanned explicitly or half the component styling silently
-   goes missing. This single line is the most commonly missed integration step. */
-@source '../node_modules/@dhruv-m-patel/react-components/dist';
+   goes missing. This single line is the most commonly missed integration step.
+   Path is relative to this file: src/client/styles -> package root. */
+@source '../../../node_modules/@dhruv-m-patel/react-components/dist';

@@ -1,7 +1,7 @@
 import { StrictMode } from 'react';
 import { hydrateRoot } from 'react-dom/client';
 import App from './App';
-import './styles.css';
+import './styles/theme.css';
 
 // `hydrateRoot`, not `createRoot` — the markup already arrived from the server.
 hydrateRoot(
