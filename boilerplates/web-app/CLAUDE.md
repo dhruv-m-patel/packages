@@ -240,6 +240,13 @@ broken.
   runtime. The whole server tree is compiled by `tsc -p tsconfig.build.json`
   into `dist/server/`, so `src/` is never deployed and never read in
   production. Do not change `start` back to running a `.ts` file.
+- **Nothing but the app ships in `dist/client`.** Vite's `manifest` and
+  `ssrManifest` are turned off because nothing reads them and
+  `express.static` would otherwise serve `dist/client/.vite/*` publicly. The
+  `minifyHtmlShell` plugin strips the template's comments and whitespace; it
+  must keep `<!--app-head-->` and `<!--app-html-->` intact, because
+  `configureApp` substitutes those at request time. If you edit that plugin,
+  verify a served page contains zero of either placeholder.
 - **The build has three stages and the order matters.**
   `build:client` (Vite → `dist/client`), `build:ssr` (Vite → `dist/server/
 entry-server.js`), then `build:server` (tsc → `dist/server/*.js`). The Vite
