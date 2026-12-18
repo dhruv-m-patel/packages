@@ -1,5 +1,29 @@
 # Change Log
 
+## 2.0.0
+
+### Major Changes
+
+- f99aa24: Rename ESLint configs and migrate to ESLint 9 flat config:
+  - `@dhruv-m-patel/eslint-config-base` → `@dhruv-m-patel/eslint-config-core` (1.0.0)
+  - `@dhruv-m-patel/eslint-config-react` → `@dhruv-m-patel/eslint-config-web` (1.0.0)
+
+  Both packages are now ESM and ship ESLint 9 flat config (default-export an array). They no longer extend Airbnb (not yet flat-config compatible) — replaced with `@eslint/js` recommended + `typescript-eslint` recommended + `eslint-config-prettier`. Web extends core with `eslint-plugin-react`, `eslint-plugin-react-hooks`, `eslint-plugin-jsx-a11y`.
+
+  Consumer migration: replace `@dhruv-m-patel/eslint-config-base` devDep with `@dhruv-m-patel/eslint-config-core` (or `-web` for React projects), bump to `eslint@^9`, and replace `.eslintrc` with `eslint.config.js` re-exporting the workspace package.
+
+- 26a4560: Full source replacement: Vite + Vitest + Storybook 8 + Tailwind v4 + Radix/shadcn-based component catalog (~41 components). React 19 / 18 peer support.
+
+  Breaking changes:
+  - Drops Material-UI v4 entirely. All MUI components are gone; replacements are Radix-based primitives styled with Tailwind v4. There is no API compatibility shim — consumers must migrate component by component.
+  - New `./styles` export shipping the Tailwind v4 theme CSS (`./dist/styles/theme.css`). Consumers must import this once at the app root.
+  - Build output moved from `build/{cjs,esm}/` → `dist/index.js` + `dist/index.d.ts` (ESM-only library).
+  - Drops Jest in favor of Vitest. Drops Storybook 6 in favor of Storybook 8.
+  - Requires React `^18.0.0 || ^19.0.0` and React DOM at the matching major.
+  - Requires consumer build to handle Tailwind v4 (CSS-first config) and the `@tailwindcss/vite` (or PostCSS) plugin.
+
+  Migration: replace `@material-ui/*` imports with the new Radix-styled equivalents from this package, import `@dhruv-m-patel/react-components/styles` once at app root, and ensure your bundler is Tailwind v4 aware.
+
 ## 1.3.0
 
 ### Minor Changes

@@ -1,5 +1,27 @@
 # Change Log
 
+## 2.0.0
+
+### Major Changes
+
+- f99aa24: Rename ESLint configs and migrate to ESLint 9 flat config:
+  - `@dhruv-m-patel/eslint-config-base` → `@dhruv-m-patel/eslint-config-core` (1.0.0)
+  - `@dhruv-m-patel/eslint-config-react` → `@dhruv-m-patel/eslint-config-web` (1.0.0)
+
+  Both packages are now ESM and ship ESLint 9 flat config (default-export an array). They no longer extend Airbnb (not yet flat-config compatible) — replaced with `@eslint/js` recommended + `typescript-eslint` recommended + `eslint-config-prettier`. Web extends core with `eslint-plugin-react`, `eslint-plugin-react-hooks`, `eslint-plugin-jsx-a11y`.
+
+  Consumer migration: replace `@dhruv-m-patel/eslint-config-base` devDep with `@dhruv-m-patel/eslint-config-core` (or `-web` for React projects), bump to `eslint@^9`, and replace `.eslintrc` with `eslint.config.js` re-exporting the workspace package.
+
+- e5a22e6: Full source replacement: rewritten on Vitest with dual CJS+ESM build (`build/cjs/`, `build/esm/` with `.d.ts` in both), middleware modularized (`finalErrorHandler`, `requestTracing`, `createHealthCheck` exported individually), Node 22 engines.
+
+  Breaking changes:
+  - Drops Swagger 2 validator (`swagger-express-validator` removed). `apiOptions.specType` now accepts `'openapi'` only; pass an OpenAPI 3 spec.
+  - Drops `useBabel` flag and `@babel/register` runtime path. Consumers ship pre-compiled JS or use a runtime loader of their choice.
+  - Drops Jest in favor of Vitest (consumer-facing only if you imported test helpers; the public runtime API is unchanged otherwise).
+  - Requires Node `>= 22` and `express >= 4` as a peer dep.
+
+  Migration: remove any `apiOptions.specType: 'swagger'` config and convert the spec to OpenAPI 3; remove any `useBabel: true` and pre-compile your TS/JSX before passing routes into `setup`.
+
 ## 1.5.0
 
 ### Minor Changes
