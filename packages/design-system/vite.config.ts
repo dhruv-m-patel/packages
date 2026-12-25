@@ -7,6 +7,7 @@ export default defineConfig({
       entry: {
         index: path.resolve(__dirname, 'src/index.ts'),
         cli: path.resolve(__dirname, 'src/cli.ts'),
+        node: path.resolve(__dirname, 'src/node.ts'),
       },
       formats: ['es'],
     },

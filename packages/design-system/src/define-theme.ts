@@ -1,4 +1,3 @@
-import { readFileSync } from 'node:fs';
 import type { RoleTokens, ThemeMode, TokenSet } from './types';
 import { isOklchColor } from './types';
 import { defaultTokenSet } from './tokens/roles';
@@ -22,19 +21,14 @@ export interface DefineThemeOptions {
   grey?: number;
   /** Base corner radius. Only meaningful alongside `brand`. */
   radius?: string;
-  /** A token file, as a path to read or an already-parsed object. */
-  tokens?: string | TokenFile;
-}
-
-function loadTokenFile(tokens: string | TokenFile): TokenFile {
-  if (typeof tokens !== 'string') {
-    return tokens;
-  }
-  const parsed: unknown = JSON.parse(readFileSync(tokens, 'utf8'));
-  if (typeof parsed !== 'object' || parsed === null) {
-    throw new TypeError(`token file is not an object: ${tokens}`);
-  }
-  return parsed as TokenFile;
+  /**
+   * An already-parsed token file. A *path* is not accepted here: reading one
+   * needs `node:fs`, and this module has to stay importable in a browser —
+   * `ThemeProvider` and `ThemeScope` both call `defineTheme` at runtime. Use
+   * `readTokenFile` or `defineThemeFromFile` from
+   * `@dhruv-m-patel/design-system/node` when you have a path.
+   */
+  tokens?: TokenFile;
 }
 
 /** Applies file role overrides onto a generated or default role set. */
@@ -86,7 +80,7 @@ export function defineTheme(options: DefineThemeOptions = {}): TokenSet {
     return base;
   }
 
-  const file = loadTokenFile(options.tokens);
+  const file = options.tokens;
   const roles = applyRoleOverrides(base.roles, file);
 
   const dimensions = { ...base.dimensions };

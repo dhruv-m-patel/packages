@@ -1,9 +1,10 @@
-import { rmSync, writeFileSync } from 'node:fs';
+import { readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { inGamut } from 'culori';
 import { describe, expect, it } from 'vitest';
 import { defineTheme } from '../src/define-theme';
+import { defineThemeFromFile, readTokenFile } from '../src/node';
 import {
   findContrastFailures,
   findNonTextFailures,
@@ -301,9 +302,8 @@ describe('defineTheme (SC3)', () => {
       })
     );
     try {
-      const theme = defineTheme({
+      const theme = defineThemeFromFile(file, {
         brand: 'oklch(0.592 0.19 292)',
-        tokens: file,
       });
       expect(theme.roles.dark.ring).toBe('oklch(0.8 0.1 292)');
       expect(theme.dimensions.radius.lg).toBe('1rem');
@@ -449,5 +449,61 @@ describe('tone resolution fallbacks', () => {
     expect(() => toSrgbGamut('oklch(not a colour)' as OklchColor)).toThrow(
       TypeError
     );
+  });
+});
+
+describe('node entry — filesystem access kept out of the browser bundle', () => {
+  it('reads and parses a token file', () => {
+    const file = path.join(tmpdir(), `ds-read-${process.pid}.json`);
+    writeFileSync(
+      file,
+      JSON.stringify({ roles: { light: { ring: 'oklch(0.3 0.1 292)' } } })
+    );
+    try {
+      expect(readTokenFile(file)).toEqual({
+        roles: { light: { ring: 'oklch(0.3 0.1 292)' } },
+      });
+    } finally {
+      rmSync(file, { force: true });
+    }
+  });
+
+  it('rejects a file that does not hold an object', () => {
+    const file = path.join(tmpdir(), `ds-bad-${process.pid}.json`);
+    writeFileSync(file, 'null');
+    try {
+      expect(() => readTokenFile(file)).toThrow(/not an object/);
+    } finally {
+      rmSync(file, { force: true });
+    }
+  });
+
+  it('keeps node:fs out of the isomorphic entry', () => {
+    // A static `node:fs` import anywhere reachable from `src/index.ts` fails a
+    // browser bundle outright: vite replaces the module with
+    // `__vite-browser-external`, which exports nothing.
+    const reachable = [
+      'src/index.ts',
+      'src/define-theme.ts',
+      'src/tokens/roles.ts',
+      'src/tokens/primitives.ts',
+      'src/tokens/dimensions.ts',
+      'src/generate/theme.ts',
+      'src/generate/scale.ts',
+      'src/generate/contrast.ts',
+      'src/emit/css.ts',
+      'src/emit/tailwind.ts',
+      'src/emit/dtcg.ts',
+      'src/emit/preflight.css.ts',
+      'src/emit/designmd.ts',
+      'src/types.ts',
+    ];
+    for (const file of reachable) {
+      const source = readFileSync(
+        path.join(import.meta.dirname, '..', file),
+        'utf8'
+      );
+      expect(source, file).not.toMatch(/^import .*'node:(fs|path|url|os)'/m);
+    }
   });
 });

@@ -47,32 +47,46 @@ export type PrimitiveTokens = Record<
  * The role tier. Every key names a job, never a colour. The index signature is
  * deliberate: a consumer adds `brand-tertiary` without widening this type.
  */
-export interface RoleTokens {
-  background: OklchColor;
-  foreground: OklchColor;
-  card: OklchColor;
-  'card-foreground': OklchColor;
-  popover: OklchColor;
-  'popover-foreground': OklchColor;
-  primary: OklchColor;
-  'primary-foreground': OklchColor;
-  secondary: OklchColor;
-  'secondary-foreground': OklchColor;
-  muted: OklchColor;
-  'muted-foreground': OklchColor;
-  accent: OklchColor;
-  'accent-foreground': OklchColor;
-  destructive: OklchColor;
-  'destructive-foreground': OklchColor;
-  success: OklchColor;
-  'success-foreground': OklchColor;
-  warning: OklchColor;
-  'warning-foreground': OklchColor;
-  border: OklchColor;
-  input: OklchColor;
-  ring: OklchColor;
+/**
+ * The 23 semantic roles. One source of truth: `RoleTokens` and `ColorPalette`
+ * are both derived from it, so adding a role cannot leave the two out of step.
+ */
+export type RoleName =
+  | 'background'
+  | 'foreground'
+  | 'card'
+  | 'card-foreground'
+  | 'popover'
+  | 'popover-foreground'
+  | 'primary'
+  | 'primary-foreground'
+  | 'secondary'
+  | 'secondary-foreground'
+  | 'muted'
+  | 'muted-foreground'
+  | 'accent'
+  | 'accent-foreground'
+  | 'destructive'
+  | 'destructive-foreground'
+  | 'success'
+  | 'success-foreground'
+  | 'warning'
+  | 'warning-foreground'
+  | 'border'
+  | 'input'
+  | 'ring';
+
+/** A full role set resolved to concrete OKLCH values for one mode. */
+export type RoleTokens = Record<RoleName, OklchColor> & {
   [role: string]: OklchColor;
-}
+};
+
+/**
+ * A role palette as a consumer supplies it — plain strings, because overrides
+ * arrive unvalidated and are checked by `defineTheme` rather than the compiler.
+ * Widening this type is additive: every key stays optional at the call site.
+ */
+export type ColorPalette = Record<RoleName, string>;
 
 /** Non-colour design values. Shared across modes. */
 export interface DimensionTokens {

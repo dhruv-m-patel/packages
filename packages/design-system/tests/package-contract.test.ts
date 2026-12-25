@@ -28,6 +28,7 @@ describe('package contract', () => {
   it('exposes the css and token entry points', () => {
     expect(Object.keys(manifest.exports ?? {})).toEqual([
       '.',
+      './node',
       './css/base.css',
       './css/semantic.css',
       './css/preflight.css',

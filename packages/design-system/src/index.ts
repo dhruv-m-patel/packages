@@ -6,6 +6,8 @@ export type {
   PrimitiveGroup,
   PrimitiveScale,
   PrimitiveTokens,
+  ColorPalette,
+  RoleName,
   RoleTokens,
   ScaleStep,
   ThemeMode,
@@ -63,6 +65,8 @@ export {
 } from './generate/theme';
 export type { GenerateThemeOptions } from './generate/theme';
 export { defineTheme } from './define-theme';
+// `./node` is deliberately NOT re-exported here: it imports `node:fs`, and this
+// barrel must stay importable from browser code.
 export type { DefineThemeOptions, TokenFile } from './define-theme';
 export {
   FORCED_COLORS_ROLES,

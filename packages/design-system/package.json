@@ -23,6 +23,10 @@
       "import": "./dist/index.js",
       "types": "./dist/index.d.ts"
     },
+    "./node": {
+      "import": "./dist/node.js",
+      "types": "./dist/node.d.ts"
+    },
     "./css/base.css": "./dist/css/base.css",
     "./css/semantic.css": "./dist/css/semantic.css",
     "./css/preflight.css": "./dist/css/preflight.css",
