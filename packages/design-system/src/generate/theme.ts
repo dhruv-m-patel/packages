@@ -1,5 +1,5 @@
 import type { OklchColor, RoleTokens, ThemeMode, TokenSet } from '../types';
-import { dimensions as defaultDimensions } from '../tokens/roles';
+import { dimensions as defaultDimensions } from '../tokens/dimensions';
 import {
   NON_TEXT_CONTRAST_MIN,
   TEXT_CONTRAST_MIN,
@@ -7,7 +7,12 @@ import {
   describeFailures,
   type ContrastFailure,
 } from './contrast';
-import { generateGrayScale, generateScale, toSrgbGamut } from './scale';
+import {
+  generateGreyScale,
+  generateScale,
+  nearestSteps,
+  toSrgbGamut,
+} from './scale';
 
 /** Hue of each fixed semantic ramp, kept at the shipped values. */
 const SEMANTIC_BRANDS = {
@@ -21,7 +26,7 @@ export interface GenerateThemeOptions {
   /** The one colour the palette is built from. Sets hue and peak chroma. */
   brand: OklchColor;
   /** Hue of the neutral ramp, in degrees. Defaults to the shipped 250. */
-  gray?: number;
+  grey?: number;
   /** Base corner radius, e.g. `'0.5rem'`. Defaults to the shipped scale. */
   radius?: string;
 }
@@ -60,7 +65,7 @@ export const NON_TEXT_PAIRS: ReadonlyArray<
  * Boundary pairs held outside the gate pending a design decision.
  *
  * The shipped `--border` measures 1.33:1 on white, and the lightest neutral
- * step that clears 3:1 is `gray.500` at 5.27:1 — subtle hairlines would become
+ * step that clears 3:1 is `grey.500` at 5.27:1 — subtle hairlines would become
  * mid-grey outlines. SC 1.4.11 covers the visual information needed to identify
  * a component or its state, so a focus ring is in scope and a decorative
  * divider is arguably not; an input's own boundary sits between the two.
@@ -94,6 +99,97 @@ export function findNonTextFailures(roles: RoleTokens): ContrastFailure[] {
     }
   }
   return failures;
+}
+
+/**
+ * Picks the surface tone closest to `targetL` on which `foreground` still
+ * clears the text threshold.
+ *
+ * Accessibility is the contract and the look is the point, so the tone moves
+ * rather than the text: a violet button keeps white lettering and gets darker
+ * until white passes, instead of keeping its lightness and flipping to black.
+ * `targetL` is the shipped lightness, so a role that already passes does not
+ * move at all.
+ *
+ * Returns `undefined` when no step on the ramp can carry that foreground, which
+ * leaves the caller to try the other one.
+ */
+export function pickSurfaceTone(
+  ramp: Partial<Record<number, OklchColor>>,
+  targetL: number,
+  foreground: OklchColor
+): OklchColor | undefined {
+  for (const candidate of nearestSteps(ramp, targetL)) {
+    if (contrastRatio(foreground, candidate) >= TEXT_CONTRAST_MIN) {
+      return candidate;
+    }
+  }
+  return undefined;
+}
+
+/**
+ * Resolves one filled surface and the text on it.
+ *
+ * Tries the intended foreground first and only swaps to the alternate when no
+ * tone on the ramp can carry it. Throws if neither works — a palette that
+ * cannot meet the floor is a build failure, never a shipped compromise.
+ */
+export function resolveSurface(
+  role: string,
+  ramp: Partial<Record<number, OklchColor>>,
+  targetL: number,
+  intended: OklchColor,
+  alternate: OklchColor,
+  source?: OklchColor
+): { surface: OklchColor; foreground: OklchColor } {
+  // The source colour is tried before any ramp step. Snapping to a step moves
+  // chroma as well as lightness, because the ramp ties the two together — the
+  // shipped warning (L 0.82, C 0.15) has no step at its lightness, so snapping
+  // would pale it to C 0.0789. A role that already meets the floor keeps its
+  // exact shipped value.
+  if (source && contrastRatio(intended, source) >= TEXT_CONTRAST_MIN) {
+    return { surface: source, foreground: intended };
+  }
+  const preferred = pickSurfaceTone(ramp, targetL, intended);
+  if (preferred) {
+    return { surface: preferred, foreground: intended };
+  }
+  if (source && contrastRatio(alternate, source) >= TEXT_CONTRAST_MIN) {
+    return { surface: source, foreground: alternate };
+  }
+  const fallback = pickSurfaceTone(ramp, targetL, alternate);
+  if (fallback) {
+    return { surface: fallback, foreground: alternate };
+  }
+  throw new RangeError(
+    `no tone on the ${role} ramp clears ${TEXT_CONTRAST_MIN}:1 with either foreground`
+  );
+}
+
+/**
+ * Picks the focus-ring tone closest to `targetL` that clears the non-text
+ * threshold against every surface a ring can be drawn on.
+ *
+ * The ring cannot simply inherit primary's tone: in dark mode primary darkens
+ * so white lettering passes, and a dark violet ring on a dark card measures
+ * 2.10:1 against muted. The indicator has its own job, so it gets its own tone.
+ */
+export function resolveRing(
+  ramp: Partial<Record<number, OklchColor>>,
+  targetL: number,
+  surfaces: readonly OklchColor[]
+): OklchColor {
+  for (const candidate of nearestSteps(ramp, targetL)) {
+    const clears = surfaces.every(
+      (surface) => contrastRatio(candidate, surface) >= NON_TEXT_CONTRAST_MIN
+    );
+    if (clears) {
+      return candidate;
+    }
+  }
+  throw new RangeError(
+    `no tone on the brand ramp clears ${NON_TEXT_CONTRAST_MIN}:1 against every surface`
+  );
 }
 
 /**
@@ -162,41 +258,86 @@ export function findContrastFailures(roles: RoleTokens): ContrastFailure[] {
   return failures;
 }
 
+/**
+ * Lightness each filled surface sits at in the shipped palette, and which
+ * foreground it is meant to carry. Holding these keeps the regenerated palette
+ * recognisable: a role that already meets the floor does not move.
+ */
+const SURFACE_INTENT = {
+  primary: { targetL: 0.592, text: 'light' },
+  secondary: { targetL: 0.78, text: 'dark' },
+  destructive: { targetL: 0.592, text: 'light' },
+  success: { targetL: 0.7, text: 'light' },
+  warning: { targetL: 0.82, text: 'dark' },
+} as const;
+
 function buildRoles(
   mode: ThemeMode,
   brand: Partial<Record<number, OklchColor>>,
-  gray: Partial<Record<number, OklchColor>>,
+  grey: Partial<Record<number, OklchColor>>,
   semantic: Record<
-    keyof typeof SEMANTIC_BRANDS,
+    'secondary' | 'destructive' | 'success' | 'warning',
     Partial<Record<number, OklchColor>>
+  >,
+  sources: Record<
+    'brand' | 'secondary' | 'destructive' | 'success' | 'warning',
+    OklchColor
   >
 ): RoleTokens {
   const white = toSrgbGamut('oklch(1 0 0)');
   const offWhite = toSrgbGamut('oklch(0.985 0 0)');
   const light = mode === 'light';
 
-  const onCandidates: OklchColor[] = [
-    offWhite,
-    gray[50]!,
-    gray[900]!,
-    gray[950]!,
-  ];
-  const mutedRamp: OklchColor[] = light
-    ? [gray[400]!, gray[500]!, gray[600]!, gray[700]!, gray[800]!, gray[900]!]
-    : [gray[500]!, gray[400]!, gray[300]!, gray[200]!, gray[100]!, gray[50]!];
+  const onLight = grey[900]!;
+  const onDark = offWhite;
+  const intended = (kind: 'light' | 'dark') =>
+    kind === 'light' ? onDark : onLight;
+  const alternate = (kind: 'light' | 'dark') =>
+    kind === 'light' ? onLight : onDark;
 
-  const background = light ? gray[50]! : gray[900]!;
-  const surface = light ? white : gray[800]!;
-  const bodyText = light ? gray[900]! : gray[100]!;
-  const primary = light ? brand[500]! : brand[400]!;
-  const secondary = semantic.secondary[500]!;
-  const muted = light ? gray[100]! : gray[700]!;
-  const accent = light ? brand[50]! : brand[900]!;
-  const destructive = light
-    ? semantic.destructive[500]!
-    : semantic.destructive[400]!;
-  const success = light ? semantic.success[500]! : semantic.success[400]!;
-  const warning = semantic.warning[500]!;
+  const filled = (
+    role: keyof typeof SURFACE_INTENT,
+    ramp: Partial<Record<number, OklchColor>>,
+    source: OklchColor
+  ) => {
+    const { targetL, text } = SURFACE_INTENT[role];
+    return resolveSurface(
+      role,
+      ramp,
+      targetL,
+      intended(text),
+      alternate(text),
+      source
+    );
+  };
+
+  const primary = filled('primary', brand, sources.brand);
+  const secondary = filled('secondary', semantic.secondary, sources.secondary);
+  const destructive = filled(
+    'destructive',
+    semantic.destructive,
+    sources.destructive
+  );
+  const success = filled('success', semantic.success, sources.success);
+  const warning = filled('warning', semantic.warning, sources.warning);
+
+  const accentTargetL = light ? 0.955 : 0.3;
+  const accent = resolveSurface(
+    'accent',
+    brand,
+    accentTargetL,
+    light ? onLight : grey[100]!,
+    light ? onDark : onLight
+  );
+
+  const mutedRamp: OklchColor[] = light
+    ? [grey[400]!, grey[500]!, grey[600]!, grey[700]!, grey[800]!, grey[900]!]
+    : [grey[500]!, grey[400]!, grey[300]!, grey[200]!, grey[100]!, grey[50]!];
+
+  const background = light ? grey[50]! : grey[900]!;
+  const surface = light ? white : grey[800]!;
+  const bodyText = light ? grey[900]! : grey[100]!;
+  const muted = light ? grey[100]! : grey[700]!;
 
   return {
     background,
@@ -205,23 +346,27 @@ function buildRoles(
     'card-foreground': bodyText,
     popover: surface,
     'popover-foreground': bodyText,
-    primary,
-    'primary-foreground': pickForeground(primary, onCandidates),
-    secondary,
-    'secondary-foreground': pickForeground(secondary, onCandidates),
+    primary: primary.surface,
+    'primary-foreground': primary.foreground,
+    secondary: secondary.surface,
+    'secondary-foreground': secondary.foreground,
     muted,
     'muted-foreground': pickMutedForeground(muted, mutedRamp),
-    accent,
-    'accent-foreground': pickForeground(accent, onCandidates),
-    destructive,
-    'destructive-foreground': pickForeground(destructive, onCandidates),
-    success,
-    'success-foreground': pickForeground(success, onCandidates),
-    warning,
-    'warning-foreground': pickForeground(warning, onCandidates),
-    border: light ? gray[200]! : gray[700]!,
-    input: light ? gray[200]! : gray[700]!,
-    ring: light ? brand[500]! : brand[400]!,
+    accent: accent.surface,
+    'accent-foreground': accent.foreground,
+    destructive: destructive.surface,
+    'destructive-foreground': destructive.foreground,
+    success: success.surface,
+    'success-foreground': success.foreground,
+    warning: warning.surface,
+    'warning-foreground': warning.foreground,
+    border: light ? grey[200]! : grey[700]!,
+    input: light ? grey[200]! : grey[700]!,
+    ring: resolveRing(brand, SURFACE_INTENT.primary.targetL, [
+      background,
+      surface,
+      muted,
+    ]),
   };
 }
 
@@ -234,7 +379,7 @@ function buildRoles(
  */
 export function generateTheme(options: GenerateThemeOptions): TokenSet {
   const brand = generateScale(options.brand);
-  const gray = generateGrayScale(options.gray);
+  const grey = generateGreyScale(options.grey);
   const semantic = {
     secondary: generateScale(SEMANTIC_BRANDS.secondary),
     destructive: generateScale(SEMANTIC_BRANDS.destructive),
@@ -242,9 +387,17 @@ export function generateTheme(options: GenerateThemeOptions): TokenSet {
     warning: generateScale(SEMANTIC_BRANDS.warning),
   };
 
+  const sources = {
+    brand: toSrgbGamut(options.brand),
+    secondary: toSrgbGamut(SEMANTIC_BRANDS.secondary),
+    destructive: toSrgbGamut(SEMANTIC_BRANDS.destructive),
+    success: toSrgbGamut(SEMANTIC_BRANDS.success),
+    warning: toSrgbGamut(SEMANTIC_BRANDS.warning),
+  };
+
   const roles: Record<ThemeMode, RoleTokens> = {
-    light: buildRoles('light', brand, gray, semantic),
-    dark: buildRoles('dark', brand, gray, semantic),
+    light: buildRoles('light', brand, grey, semantic, sources),
+    dark: buildRoles('dark', brand, grey, semantic, sources),
   };
 
   const failures = (['light', 'dark'] as ThemeMode[]).flatMap((mode) =>
@@ -268,7 +421,7 @@ export function generateTheme(options: GenerateThemeOptions): TokenSet {
       white: toSrgbGamut('oklch(1 0 0)'),
       'off-white': toSrgbGamut('oklch(0.985 0 0)'),
       brand,
-      gray,
+      grey,
       secondary: semantic.secondary,
       destructive: semantic.destructive,
       success: semantic.success,

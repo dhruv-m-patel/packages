@@ -88,8 +88,8 @@ export function generateScale(brand: OklchColor): Partial<GeneratedScale> {
 /** Steps a generated ramp defines, ascending. */
 export const scaleSteps: ScaleStep[] = RAMP.map((entry) => entry.step);
 
-/** The neutral ramp's lightness curve, used when no gray is supplied. */
-export const grayRamp: ReadonlyArray<{
+/** The neutral ramp's lightness curve, used when no grey is supplied. */
+export const greyRamp: ReadonlyArray<{
   step: ScaleStep;
   l: number;
   c: number;
@@ -108,12 +108,26 @@ export const grayRamp: ReadonlyArray<{
 ];
 
 /** Builds the neutral ramp at a given hue, defaulting to the shipped 250deg. */
-export function generateGrayScale(hue = 250): Partial<GeneratedScale> {
+export function generateGreyScale(hue = 250): Partial<GeneratedScale> {
   const scale: Partial<GeneratedScale> = {};
-  for (const { step, l, c } of grayRamp) {
+  for (const { step, l, c } of greyRamp) {
     scale[step] = toSrgbGamut(`oklch(${l} ${c} ${round(hue)})`);
   }
   return scale;
 }
 
 export { oklch };
+
+/** Ramp steps ordered by how close their lightness sits to `targetL`. */
+export function nearestSteps(
+  ramp: Partial<GeneratedScale>,
+  targetL: number
+): OklchColor[] {
+  return Object.values(ramp)
+    .filter((value): value is OklchColor => value !== undefined)
+    .sort(
+      (a, b) =>
+        Math.abs(parseOklch(a).l - targetL) -
+        Math.abs(parseOklch(b).l - targetL)
+    );
+}

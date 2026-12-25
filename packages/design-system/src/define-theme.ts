@@ -19,7 +19,7 @@ export interface DefineThemeOptions {
   /** Generate the palette from one brand colour. */
   brand?: `oklch(${string})`;
   /** Hue of the neutral ramp. Only meaningful alongside `brand`. */
-  gray?: number;
+  grey?: number;
   /** Base corner radius. Only meaningful alongside `brand`. */
   radius?: string;
   /** A token file, as a path to read or an already-parsed object. */
@@ -77,7 +77,7 @@ export function defineTheme(options: DefineThemeOptions = {}): TokenSet {
   const base: TokenSet = options.brand
     ? generateTheme({
         brand: options.brand,
-        gray: options.gray,
+        grey: options.grey,
         radius: options.radius,
       })
     : defaultTokenSet();

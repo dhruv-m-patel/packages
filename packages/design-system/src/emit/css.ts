@@ -93,7 +93,7 @@ export const FORCED_COLORS_ROLES: Readonly<Record<string, string>> = {
   secondary: 'ButtonFace',
   'secondary-foreground': 'ButtonText',
   muted: 'Canvas',
-  'muted-foreground': 'GrayText',
+  'muted-foreground': 'GreyText',
   accent: 'Canvas',
   'accent-foreground': 'CanvasText',
   destructive: 'Canvas',

@@ -10,6 +10,9 @@ import {
   generateTheme,
   pickForeground,
   pickMutedForeground,
+  pickSurfaceTone,
+  resolveRing,
+  resolveSurface,
 } from '../src/generate/theme';
 import { resolveRoles } from '../src/tokens/roles';
 import {
@@ -21,8 +24,9 @@ import {
   meetsTextContrast,
 } from '../src/generate/contrast';
 import {
-  generateGrayScale,
+  generateGreyScale,
   generateScale,
+  nearestSteps,
   scaleSteps,
   toSrgbGamut,
 } from '../src/generate/scale';
@@ -173,23 +177,23 @@ describe('generateScale', () => {
   });
 });
 
-describe('generateGrayScale', () => {
+describe('generateGreyScale', () => {
   it('reproduces the shipped neutral ramp', () => {
-    const gray = generateGrayScale();
-    expect(gray[50]).toBe('oklch(0.985 0.002 250)');
-    expect(gray[500]).toBe('oklch(0.506 0.015 250)');
-    expect(gray[900]).toBe('oklch(0.175 0.015 250)');
-    expect(gray[950]).toBe('oklch(0.1 0.01 250)');
+    const grey = generateGreyScale();
+    expect(grey[50]).toBe('oklch(0.985 0.002 250)');
+    expect(grey[500]).toBe('oklch(0.506 0.015 250)');
+    expect(grey[900]).toBe('oklch(0.175 0.015 250)');
+    expect(grey[950]).toBe('oklch(0.1 0.01 250)');
   });
 
   it('is monotonic and in gamut at any hue', () => {
-    const gray = generateGrayScale(30);
-    const steps = Object.keys(gray)
+    const grey = generateGreyScale(30);
+    const steps = Object.keys(grey)
       .map(Number)
       .sort((a, b) => a - b);
     let previous = Infinity;
     for (const step of steps) {
-      const value = gray[step as keyof typeof gray]!;
+      const value = grey[step as keyof typeof grey]!;
       const { l } = parseOklch(value);
       expect(l, `step ${step}`).toBeLessThan(previous);
       previous = l;
@@ -238,7 +242,7 @@ describe('generateTheme', () => {
   it('accepts a neutral hue and a base radius', () => {
     const theme = generateTheme({
       brand: VIOLET_BRAND,
-      gray: 30,
+      grey: 30,
       radius: '0.75rem',
     });
     expect(parseOklch(theme.roles.light.background).h).toBeCloseTo(30, 1);
@@ -309,8 +313,8 @@ describe('defineTheme (SC3)', () => {
     }
   });
 
-  it('returns the default set when given nothing', () => {
-    expect(defineTheme().roles.light.primary).toBe('oklch(0.592 0.19 292)');
+  it('returns the gated default set when given nothing', () => {
+    expect(defineTheme().roles.light.primary).toBe('oklch(0.545 0.19 292)');
   });
 
   it('rejects a non-OKLCH override', () => {
@@ -331,5 +335,119 @@ describe('defineTheme (SC3)', () => {
         },
       })
     ).toThrow(/fails WCAG contrast/);
+  });
+});
+
+describe('tone resolution fallbacks', () => {
+  const GREY_900: OklchColor = 'oklch(0.175 0.015 250)';
+  const OFF_WHITE: OklchColor = 'oklch(0.985 0 0)';
+
+  it('returns undefined when no tone can carry the foreground', () => {
+    expect(
+      pickSurfaceTone({ 500: 'oklch(0.5 0 0)' }, 0.5, 'oklch(0.52 0 0)')
+    ).toBeUndefined();
+  });
+
+  it('prefers the source colour when it already passes', () => {
+    const source: OklchColor = 'oklch(0.82 0.15 85)';
+    const resolved = resolveSurface(
+      'warning',
+      { 500: 'oklch(0.592 0.1 85)' },
+      0.82,
+      GREY_900,
+      OFF_WHITE,
+      source
+    );
+    expect(resolved).toEqual({ surface: source, foreground: GREY_900 });
+  });
+
+  it('falls back to a ramp step when the source fails', () => {
+    const resolved = resolveSurface(
+      'primary',
+      { 600: 'oklch(0.545 0.19 292)' },
+      0.592,
+      OFF_WHITE,
+      GREY_900,
+      'oklch(0.592 0.19 292)'
+    );
+    expect(resolved.surface).toBe('oklch(0.545 0.19 292)');
+    expect(resolved.foreground).toBe(OFF_WHITE);
+  });
+
+  it('falls back to the source with the alternate foreground', () => {
+    const source: OklchColor = 'oklch(0.9 0.05 85)';
+    const resolved = resolveSurface(
+      'warning',
+      { 500: 'oklch(0.88 0.05 85)' },
+      0.9,
+      OFF_WHITE,
+      GREY_900,
+      source
+    );
+    expect(resolved).toEqual({ surface: source, foreground: GREY_900 });
+  });
+
+  it('falls back to a ramp step with the alternate foreground', () => {
+    const resolved = resolveSurface(
+      'warning',
+      { 500: 'oklch(0.95 0.02 85)' },
+      0.95,
+      OFF_WHITE,
+      GREY_900
+    );
+    expect(resolved).toEqual({
+      surface: 'oklch(0.95 0.02 85)',
+      foreground: GREY_900,
+    });
+  });
+
+  it('throws when neither foreground works anywhere on the ramp', () => {
+    expect(() =>
+      // On a 0.6 grey, off-white measures 3.78:1 and a 0.5 grey 1.52:1 —
+      // neither clears 4.5:1, so there is no tone left to try.
+      resolveSurface(
+        'mid',
+        { 500: 'oklch(0.6 0 0)' },
+        0.6,
+        OFF_WHITE,
+        'oklch(0.5 0 0)'
+      )
+    ).toThrow(/clears 4.5:1 with either foreground/);
+  });
+
+  it('picks a ring tone that clears every surface', () => {
+    const ring = resolveRing(
+      { 400: 'oklch(0.7 0.15 292)', 600: 'oklch(0.545 0.19 292)' },
+      0.592,
+      [
+        'oklch(0.175 0.015 250)',
+        'oklch(0.26 0.015 250)',
+        'oklch(0.35 0.015 250)',
+      ]
+    );
+    expect(ring).toBe('oklch(0.7 0.15 292)');
+  });
+
+  it('throws when no ring tone clears every surface', () => {
+    expect(() =>
+      resolveRing({ 500: 'oklch(0.36 0.1 292)' }, 0.5, [
+        'oklch(0.35 0.015 250)',
+      ])
+    ).toThrow(/clears 3:1 against every surface/);
+  });
+
+  it('orders ramp steps by distance from the target lightness', () => {
+    expect(
+      nearestSteps(
+        { 50: 'oklch(0.9 0 0)', 500: 'oklch(0.5 0 0)', 900: 'oklch(0.2 0 0)' },
+        0.52
+      )
+    ).toEqual(['oklch(0.5 0 0)', 'oklch(0.2 0 0)', 'oklch(0.9 0 0)']);
+  });
+
+  it('throws when a value cannot be gamut-mapped', () => {
+    expect(() => toSrgbGamut('oklch(not a colour)' as OklchColor)).toThrow(
+      TypeError
+    );
   });
 });

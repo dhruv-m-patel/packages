@@ -1,10 +1,9 @@
-import type {
-  DimensionTokens,
-  RoleTokens,
-  ThemeMode,
-  TokenSet,
-} from '../types';
+import type { RoleTokens, ThemeMode, TokenSet } from '../types';
+import { generateTheme } from '../generate/theme';
+import { dimensions } from './dimensions';
 import { primitives, resolvePrimitive } from './primitives';
+
+export { dimensions } from './dimensions';
 
 /**
  * Role -> primitive path, per mode. A role names a job; the path names the
@@ -13,51 +12,51 @@ import { primitives, resolvePrimitive } from './primitives';
  */
 export const roleRefs: Record<ThemeMode, Record<keyof RoleTokens, string>> = {
   light: {
-    background: 'gray.50',
-    foreground: 'gray.900',
+    background: 'grey.50',
+    foreground: 'grey.900',
     card: 'white',
-    'card-foreground': 'gray.900',
+    'card-foreground': 'grey.900',
     popover: 'white',
-    'popover-foreground': 'gray.900',
+    'popover-foreground': 'grey.900',
     primary: 'violet.500',
     'primary-foreground': 'off-white',
     secondary: 'sky.500',
-    'secondary-foreground': 'gray.900',
-    muted: 'gray.100',
-    'muted-foreground': 'gray.500',
+    'secondary-foreground': 'grey.900',
+    muted: 'grey.100',
+    'muted-foreground': 'grey.500',
     accent: 'violet.50',
-    'accent-foreground': 'gray.900',
+    'accent-foreground': 'grey.900',
     destructive: 'red.500',
     'destructive-foreground': 'off-white',
     success: 'green.500',
     'success-foreground': 'off-white',
     warning: 'yellow.500',
-    'warning-foreground': 'gray.900',
-    border: 'gray.200',
-    input: 'gray.200',
+    'warning-foreground': 'grey.900',
+    border: 'grey.200',
+    input: 'grey.200',
     ring: 'violet.500',
   },
   dark: {
-    background: 'gray.900',
-    foreground: 'gray.100',
-    card: 'gray.800',
-    'card-foreground': 'gray.100',
-    popover: 'gray.800',
-    'popover-foreground': 'gray.100',
+    background: 'grey.900',
+    foreground: 'grey.100',
+    card: 'grey.800',
+    'card-foreground': 'grey.100',
+    popover: 'grey.800',
+    'popover-foreground': 'grey.100',
     primary: 'violet.500',
     'primary-foreground': 'off-white',
     secondary: 'sky.500',
-    'secondary-foreground': 'gray.900',
-    muted: 'gray.700',
-    'muted-foreground': 'gray.400',
+    'secondary-foreground': 'grey.900',
+    muted: 'grey.700',
+    'muted-foreground': 'grey.400',
     accent: 'surface.dark-accent',
-    'accent-foreground': 'gray.100',
+    'accent-foreground': 'grey.100',
     destructive: 'red.500',
     'destructive-foreground': 'off-white',
     success: 'green.500',
     'success-foreground': 'off-white',
     warning: 'yellow.500',
-    'warning-foreground': 'gray.900',
+    'warning-foreground': 'grey.900',
     border: 'surface.dark-border',
     input: 'surface.dark-border',
     ring: 'violet.500',
@@ -66,30 +65,6 @@ export const roleRefs: Record<ThemeMode, Record<keyof RoleTokens, string>> = {
 
 /** The role order emitters follow, so output diffs stay reviewable. */
 export const roleOrder = Object.keys(roleRefs.light);
-
-export const dimensions: DimensionTokens = {
-  radius: {
-    sm: '0.25rem',
-    md: '0.375rem',
-    lg: '0.5rem',
-    xl: '0.75rem',
-  },
-  shadow: {
-    sm: '0 1px 1px 0 rgb(0 0 0 / 0.05), 0 1px 2px 0 rgb(0 0 0 / 0.02)',
-  },
-  font: {
-    sans: "'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif",
-  },
-  duration: {
-    fast: '120ms',
-    normal: '200ms',
-    slow: '320ms',
-  },
-  ease: {
-    standard: 'cubic-bezier(0.2, 0, 0, 1)',
-    emphasized: 'cubic-bezier(0.3, 0, 0, 1)',
-  },
-};
 
 /** Resolves one mode's role references into concrete OKLCH values. */
 export function resolveRoles(mode: ThemeMode): RoleTokens {
@@ -100,11 +75,30 @@ export function resolveRoles(mode: ThemeMode): RoleTokens {
   return resolved;
 }
 
-/** The default token set: the shipped palette, deduplicated and tiered. */
-export function defaultTokenSet(): TokenSet {
+/** The brand colour the default palette is generated from. */
+export const DEFAULT_BRAND = 'oklch(0.592 0.19 292)' as const;
+
+/**
+ * The hand-authored palette as it shipped in `react-components`, kept as the
+ * baseline the regenerated default is diffed against. It contains a measured
+ * WCAG failure (`success-foreground` on `success` at 2.37:1) and six values
+ * outside the sRGB gamut, so it is a record, not a recommendation.
+ */
+export function legacyTokenSet(): TokenSet {
   return {
     primitives,
     roles: { light: resolveRoles('light'), dark: resolveRoles('dark') },
     dimensions,
   };
+}
+
+/**
+ * The default token set, generated through the contrast gates (step 2.8).
+ *
+ * Every foreground/background pair clears 4.5:1 and every focus ring clears
+ * 3:1 by construction — the gate throws otherwise, so a failing default cannot
+ * be built. `legacyTokenSet()` holds what this replaced.
+ */
+export function defaultTokenSet(): TokenSet {
+  return generateTheme({ brand: DEFAULT_BRAND });
 }

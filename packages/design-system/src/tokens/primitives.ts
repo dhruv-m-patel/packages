@@ -8,7 +8,7 @@ import type { OklchColor, PrimitiveTokens } from '../types';
  * `--color-ring` independently.
  */
 export const primitives = {
-  /** Pure neutrals, zero chroma. Distinct from the warm `gray` ramp. */
+  /** Pure neutrals, zero chroma. Distinct from the warm `grey` ramp. */
   white: 'oklch(1 0 0)' as OklchColor,
   'off-white': 'oklch(0.985 0 0)' as OklchColor,
 
@@ -32,7 +32,7 @@ export const primitives = {
   },
 
   /** Warm neutral ramp. Chroma is uneven across steps in the shipped palette. */
-  gray: {
+  grey: {
     50: 'oklch(0.985 0.002 247)',
     100: 'oklch(0.965 0.002 247)',
     200: 'oklch(0.905 0.005 250)',
@@ -52,7 +52,7 @@ export const primitives = {
 
   /**
    * Values the shipped dark role set defines ad hoc, off every ramp:
-   * `dark-border` sits at gray-700's lightness but a lower chroma, and
+   * `dark-border` sits at grey-700's lightness but a lower chroma, and
    * `dark-accent` at violet-900's lightness but a third of its chroma.
    * Step 2.8 regenerates the palette and should fold these into the ramps.
    */
@@ -62,7 +62,7 @@ export const primitives = {
   },
 } as const satisfies PrimitiveTokens;
 
-/** Every primitive flattened to `path -> value`, e.g. `gray.500`. */
+/** Every primitive flattened to `path -> value`, e.g. `grey.500`. */
 export function flattenPrimitives(): Record<string, OklchColor> {
   const flat: Record<string, OklchColor> = {};
   for (const [group, value] of Object.entries(primitives)) {

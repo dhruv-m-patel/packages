@@ -18,9 +18,11 @@ export {
   primitives,
   resolvePrimitive,
 } from './tokens/primitives';
+export { dimensions } from './tokens/dimensions';
 export {
+  DEFAULT_BRAND,
   defaultTokenSet,
-  dimensions,
+  legacyTokenSet,
   resolveRoles,
   roleOrder,
   roleRefs,
@@ -42,9 +44,9 @@ export {
 } from './generate/contrast';
 export type { ContrastFailure } from './generate/contrast';
 export {
-  generateGrayScale,
+  generateGreyScale,
   generateScale,
-  grayRamp,
+  greyRamp,
   scaleSteps,
   toSrgbGamut,
 } from './generate/scale';

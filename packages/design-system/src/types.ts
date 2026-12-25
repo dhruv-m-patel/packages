@@ -31,7 +31,7 @@ export type ScaleStep =
 /** A primitive is a raw palette value. It carries no meaning and no mode. */
 export type Primitive = OklchColor;
 
-/** A named ramp of primitives keyed by scale step, e.g. `gray.500`. */
+/** A named ramp of primitives keyed by scale step, e.g. `grey.500`. */
 export type PrimitiveScale = Partial<Record<ScaleStep, Primitive>>;
 
 /** A named group whose members are not scale steps, e.g. `surface.dark-border`. */

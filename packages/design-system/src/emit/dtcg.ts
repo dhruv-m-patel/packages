@@ -1,5 +1,5 @@
 import type { OklchColor, ThemeMode, TokenSet } from '../types';
-import { roleOrder, roleRefs } from '../tokens/roles';
+import { roleOrder } from '../tokens/roles';
 
 export interface DtcgToken {
   $type: string;
@@ -39,11 +39,30 @@ export function emitDtcgTokens(set: TokenSet): DtcgGroup {
     color[group] = members;
   }
 
+  // Reverse-lookup value -> primitive path, so a role emits as a DTCG alias
+  // whatever produced the set. Reading the mapping off the set itself keeps
+  // this correct for a generated palette, where group names differ from the
+  // hand-authored ramps.
+  const pathByValue = new Map<string, string>();
+  for (const [group, value] of Object.entries(set.primitives)) {
+    if (typeof value === 'string') {
+      pathByValue.set(value, group);
+      continue;
+    }
+    for (const [step, member] of Object.entries(value)) {
+      if (!pathByValue.has(member as string)) {
+        pathByValue.set(member as string, `${group}.${step}`);
+      }
+    }
+  }
+
   const role: DtcgGroup = {};
   for (const mode of ['light', 'dark'] as ThemeMode[]) {
     const modeGroup: DtcgGroup = {};
     for (const name of roleOrder) {
-      modeGroup[name] = colorToken(`{color.${roleRefs[mode][name]}}`);
+      const value = set.roles[mode][name];
+      const path = pathByValue.get(value);
+      modeGroup[name] = colorToken(path ? `{color.${path}}` : value);
     }
     role[mode] = modeGroup;
   }

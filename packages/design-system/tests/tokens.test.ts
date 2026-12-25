@@ -5,12 +5,22 @@ import {
   resolvePrimitive,
 } from '../src/tokens/primitives';
 import {
+  DEFAULT_BRAND,
   defaultTokenSet,
+  legacyTokenSet,
   resolveRoles,
   roleOrder,
   roleRefs,
 } from '../src/tokens/roles';
+import {
+  findContrastFailures,
+  findNonTextFailures,
+} from '../src/generate/theme';
+import { contrastRatio } from '../src/generate/contrast';
+import { inGamut } from 'culori';
 import { isOklchColor } from '../src/types';
+
+const inSrgb = inGamut('rgb');
 
 describe('primitives', () => {
   it('declares every value exactly once', () => {
@@ -42,14 +52,14 @@ describe('primitives', () => {
     );
   });
 
-  it('keeps the gray ramp monotonically darkening', () => {
-    const steps = Object.entries(primitives.gray).map(([step, value]) => ({
+  it('keeps the grey ramp monotonically darkening', () => {
+    const steps = Object.entries(primitives.grey).map(([step, value]) => ({
       step: Number(step),
       l: Number(/^oklch\((\d*\.?\d+)/.exec(value)?.[1]),
     }));
     const sorted = [...steps].sort((a, b) => a.step - b.step);
     for (let i = 1; i < sorted.length; i += 1) {
-      expect(sorted[i].l, `gray.${sorted[i].step}`).toBeLessThan(
+      expect(sorted[i].l, `grey.${sorted[i].step}`).toBeLessThan(
         sorted[i - 1].l
       );
     }
@@ -148,9 +158,9 @@ describe('roles', () => {
   });
 });
 
-describe('defaultTokenSet', () => {
+describe('legacyTokenSet', () => {
   it('assembles primitives, both role sets and dimensions', () => {
-    const set = defaultTokenSet();
+    const set = legacyTokenSet();
     expect(Object.keys(set.roles)).toEqual(['light', 'dark']);
     expect(set.primitives).toBe(primitives);
     expect(Object.keys(set.dimensions)).toEqual([
@@ -161,5 +171,110 @@ describe('defaultTokenSet', () => {
       'ease',
     ]);
     expect(set.dimensions.radius.md).toBe('0.375rem');
+  });
+});
+
+describe('defaultTokenSet — regenerated through the gates (step 2.8)', () => {
+  const generated = defaultTokenSet();
+  const legacy = legacyTokenSet();
+
+  it('is built from the shipped brand colour', () => {
+    expect(DEFAULT_BRAND).toBe('oklch(0.592 0.19 292)');
+  });
+
+  it('clears every text and non-text pair in both modes', () => {
+    for (const mode of ['light', 'dark'] as const) {
+      expect(findContrastFailures(generated.roles[mode]), mode).toEqual([]);
+      expect(findNonTextFailures(generated.roles[mode]), mode).toEqual([]);
+    }
+  });
+
+  it('fixes the pairs the legacy palette failed', () => {
+    const wasFailing: Array<[string, string]> = [
+      ['success', 'success-foreground'],
+      ['primary', 'primary-foreground'],
+      ['destructive', 'destructive-foreground'],
+    ];
+    for (const mode of ['light', 'dark'] as const) {
+      for (const [surface, text] of wasFailing) {
+        expect(
+          contrastRatio(legacy.roles[mode][text], legacy.roles[mode][surface]),
+          `legacy ${mode}.${surface}`
+        ).toBeLessThan(4.5);
+        expect(
+          contrastRatio(
+            generated.roles[mode][text],
+            generated.roles[mode][surface]
+          ),
+          `generated ${mode}.${surface}`
+        ).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+  });
+
+  it('keeps light lettering on every saturated surface', () => {
+    for (const mode of ['light', 'dark'] as const) {
+      for (const role of ['primary', 'destructive', 'success'] as const) {
+        expect(
+          generated.roles[mode][`${role}-foreground`],
+          `${mode}.${role}`
+        ).toBe('oklch(0.985 0 0)');
+      }
+    }
+  });
+
+  it('leaves warning and secondary at their shipped values', () => {
+    for (const mode of ['light', 'dark'] as const) {
+      expect(generated.roles[mode].warning).toBe('oklch(0.82 0.15 85)');
+      expect(generated.roles[mode].secondary).toBe('oklch(0.78 0.12 230)');
+    }
+  });
+
+  it('moves exactly the 18 recorded values', () => {
+    const moved: string[] = [];
+    for (const mode of ['light', 'dark'] as const) {
+      for (const role of roleOrder) {
+        if (legacy.roles[mode][role] !== generated.roles[mode][role]) {
+          moved.push(`${mode}.${role}`);
+        }
+      }
+    }
+    expect(moved.sort()).toEqual(
+      [
+        'dark.accent',
+        'dark.accent-foreground',
+        'dark.border',
+        'dark.card-foreground',
+        'dark.destructive',
+        'dark.foreground',
+        'dark.input',
+        'dark.muted-foreground',
+        'dark.popover-foreground',
+        'dark.primary',
+        'dark.ring',
+        'dark.success',
+        'light.accent',
+        'light.background',
+        'light.destructive',
+        'light.muted',
+        'light.primary',
+        'light.success',
+      ].sort()
+    );
+  });
+
+  it('lands every generated value inside sRGB, unlike the legacy set', () => {
+    const legacyOutOfGamut = Object.values(flattenPrimitives()).filter(
+      (value) => !inSrgb(value)
+    );
+    expect(legacyOutOfGamut).toHaveLength(6);
+    for (const mode of ['light', 'dark'] as const) {
+      for (const role of roleOrder) {
+        expect(
+          inSrgb(generated.roles[mode][role]),
+          `${mode}.${role} = ${generated.roles[mode][role]}`
+        ).toBe(true);
+      }
+    }
   });
 });

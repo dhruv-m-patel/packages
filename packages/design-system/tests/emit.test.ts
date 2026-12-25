@@ -43,14 +43,14 @@ describe('emitSemanticCss', () => {
   });
 
   it('emits unprefixed role names (D9)', () => {
-    expect(css).toContain('--primary: oklch(0.592 0.19 292);');
+    expect(css).toContain('--primary: oklch(0.545 0.19 292);');
     expect(css).not.toContain('--ds-primary');
     expect(css).not.toContain('--color-primary');
   });
 
   it('puts light in :root so first paint needs no script', () => {
     const root = css.slice(css.indexOf(':root {'), css.indexOf('@media'));
-    expect(root).toContain('--background: oklch(0.985 0.002 247);');
+    expect(root).toContain('--background: oklch(0.985 0.002 250);');
   });
 
   it('is not wrapped in a cascade layer', () => {
@@ -112,9 +112,9 @@ describe('emitBaseCss', () => {
   const css = emitBaseCss(set);
 
   it('emits primitives, not roles', () => {
-    expect(css).toContain('--violet-500: oklch(0.592 0.19 292);');
+    expect(css).toContain('--brand-500: oklch(0.592 0.19 292);');
     expect(css).toContain('--white: oklch(1 0 0);');
-    expect(css).toContain('--surface-dark-border: oklch(0.35 0.01 250);');
+    expect(css).toContain('--grey-900: oklch(0.175 0.015 250);');
     expect(css).not.toContain('--primary:');
   });
 
@@ -224,8 +224,8 @@ describe('emitDtcgTokens', () => {
 
   it('keeps primitives as oklch and roles as aliases', () => {
     expect(doc).toMatchObject({
-      color: { violet: { 500: { $value: 'oklch(0.592 0.19 292)' } } },
-      role: { light: { primary: { $value: '{color.violet.500}' } } },
+      color: { brand: { 500: { $value: 'oklch(0.592 0.19 292)' } } },
+      role: { light: { primary: { $value: '{color.brand.600}' } } },
     });
   });
 
