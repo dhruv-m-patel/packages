@@ -266,9 +266,13 @@ entry-server.js`), then `build:server` (tsc → `dist/server/*.js`). The Vite
   at all — including `@tailwindcss/vite` — so every utility class disappears in
   development while `yarn build` keeps producing correct CSS. The build passing
   is not evidence that dev works. `src/server/devStyles.test.ts` guards this.
-- The `@source` lines in `theme.css` are load-bearing. `react-components` is
-  consumed pre-built, so without them Tailwind generates none of its utility
-  classes and the UI silently renders unstyled.
+- **`theme.css` needs no `@source` line for `react-components`.** It used to:
+  the library was consumed pre-built, so Tailwind could not see the class names
+  inside `dist/` and generated none of its utilities. The library now ships
+  those utilities already compiled in `@dhruv-m-patel/react-components/styles`,
+  so importing that stylesheet is the whole integration. Re-adding an `@source`
+  pointing into `node_modules` would make Tailwind rescan the library and emit a
+  second copy of every utility.
 
 ---
 
