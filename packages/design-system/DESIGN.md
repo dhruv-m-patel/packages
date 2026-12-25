@@ -8,7 +8,7 @@ omitted:
   - section: spacing
     reason: 'Spacing is left to the consuming framework; this package owns colour, shape and motion.'
   - section: components
-    reason: 'No component token tier — at ~41 components the tier costs more than it returns (D4).'
+    reason: 'No component token tier — at ~41 components the tier costs more than it returns.'
 ---
 
 # dhruv-m-patel design system

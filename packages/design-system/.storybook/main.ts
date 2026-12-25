@@ -1,7 +1,7 @@
 import type { StorybookConfig } from '@storybook/html-vite';
 
 /**
- * Framework-agnostic Storybook (D12, SC12). No React, no `@vitejs/plugin-react`
+ * Framework-agnostic Storybook. No React, no `@vitejs/plugin-react`
  * and no Tailwind — the foundation stories must prove the tokens render from
  * plain CSS alone, so pulling either in would defeat what they verify.
  *

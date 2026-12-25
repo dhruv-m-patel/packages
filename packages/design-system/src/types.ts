@@ -1,7 +1,7 @@
 /**
  * An OKLCH colour literal. Typed as a template literal rather than `string` so a
  * hex or named colour is a compile error at every token declaration site — the
- * shipped palette's sRGB drift (SC10) is prevented by the compiler, not review.
+ * shipped palette's sRGB drift is prevented by the compiler, not review.
  */
 export type OklchColor = `oklch(${string})`;
 

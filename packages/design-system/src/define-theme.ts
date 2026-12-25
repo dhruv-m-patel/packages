@@ -57,7 +57,7 @@ function applyRoleOverrides(
 }
 
 /**
- * Builds a `TokenSet` from a brand colour, a token file, or both (SC3).
+ * Builds a `TokenSet` from a brand colour, a token file, or both.
  *
  * With both, file values win over generated ones role by role, so a brand can
  * supply the whole palette while a handful of roles stay hand-pinned. With

@@ -5,7 +5,7 @@
 export { cn } from './lib/utils';
 
 // Theme — re-exported from @dhruv-m-patel/design-system-react so an adopting
-// app gets themeing without naming the design system packages itself (R2).
+// app gets theming without naming the design system packages itself.
 export {
   ThemeProvider,
   ThemeScope,

@@ -1,0 +1,20 @@
+/* @dhruv-m-patel/design-system-react — stylesheet
+ *
+ * Standalone use is a first-class path. Without this entry, adopting the
+ * adapter on its own gives a ThemeProvider that sets `data-theme` on a document
+ * nothing styles — the roles have to be loaded by hand from the core package.
+ *
+ * Composed in cascade order:
+ *   base.css       primitives, unlayered
+ *   semantic.css   role tokens for all three mode states, unlayered so a
+ *                  consumer's own :root declarations win on source order
+ *   preflight.css  element defaults in @layer ds-base, overridable without
+ *                  !important
+ *
+ * The Tailwind adapter (`css/theme.css`) is deliberately excluded: this package
+ * binds React, not Tailwind, and a consumer who wants the utility mapping
+ * imports it from the core or uses react-components.
+ */
+@import '@dhruv-m-patel/design-system/css/base.css';
+@import '@dhruv-m-patel/design-system/css/semantic.css';
+@import '@dhruv-m-patel/design-system/css/preflight.css';

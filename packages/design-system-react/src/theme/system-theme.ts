@@ -24,7 +24,7 @@ function getServerSnapshot(): ResolvedTheme {
 }
 
 /**
- * Reads the operating system's colour preference without an effect (SC14).
+ * Reads the operating system's colour preference without an effect.
  * `useEffect` would resolve it one paint late, which is the flash this avoids.
  */
 export function useSystemTheme(): ResolvedTheme {

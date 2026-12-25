@@ -5,7 +5,7 @@ import { ThemeScope } from './ThemeScope';
 
 const root = () => document.documentElement;
 
-describe('ThemeScope (SC6)', () => {
+describe('ThemeScope', () => {
   it('themes the boundary element itself, not only its descendants', () => {
     render(
       <ThemeScope mode="dark" data-testid="scope">
@@ -107,7 +107,7 @@ describe('ThemeScope (SC6)', () => {
   });
 });
 
-describe('ThemeScope — server rendering (5.5)', () => {
+describe('ThemeScope — server rendering', () => {
   it('renders a scope on the server with its roles inline', () => {
     const html = renderToString(
       <ThemeScope mode="dark">

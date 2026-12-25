@@ -46,7 +46,7 @@ function floorChroma(value: number): number {
  * Lightness and hue are preserved, so a mapped colour keeps its perceived
  * brightness and its hue identity — the two properties the contrast gates and
  * the brand reading depend on. `culori`'s `clampChroma` works in OKLCH, so the
- * value never round-trips through sRGB (SC10).
+ * value never round-trips through sRGB.
  */
 export function toSrgbGamut(color: OklchColor): OklchColor {
   const channels = parseOklch(color);

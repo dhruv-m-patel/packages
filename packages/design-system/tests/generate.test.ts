@@ -206,7 +206,7 @@ describe('generateGreyScale', () => {
 describe('generateTheme', () => {
   const VIOLET_BRAND: OklchColor = 'oklch(0.592 0.19 292)';
 
-  it('cannot produce the shipped 2.37:1 success failure (SC2)', () => {
+  it('cannot produce the shipped 2.37:1 success failure', () => {
     const theme = generateTheme({ brand: 'oklch(0.7 0.18 155)' });
     for (const mode of ['light', 'dark'] as const) {
       const roles = theme.roles[mode];
@@ -224,7 +224,7 @@ describe('generateTheme', () => {
     }
   });
 
-  it('clears every gated non-text pair in both modes (SC15)', () => {
+  it('clears every gated non-text pair in both modes', () => {
     const theme = generateTheme({ brand: VIOLET_BRAND });
     for (const mode of ['light', 'dark'] as const) {
       expect(findNonTextFailures(theme.roles[mode]), mode).toEqual([]);
@@ -278,7 +278,7 @@ describe('generateTheme', () => {
   });
 });
 
-describe('defineTheme (SC3)', () => {
+describe('defineTheme', () => {
   it('accepts a brand alone', () => {
     const theme = defineTheme({ brand: 'oklch(0.592 0.19 292)' });
     expect(parseOklch(theme.roles.light.primary).h).toBeCloseTo(292, 1);

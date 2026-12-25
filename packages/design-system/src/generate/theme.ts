@@ -374,7 +374,7 @@ function buildRoles(
  * Builds a complete `TokenSet` from one brand colour.
  *
  * Throws if any foreground/background pair measures below 4.5:1, naming every
- * offending pair (SC2). A palette that cannot pass is a build failure, not a
+ * offending pair. A palette that cannot pass is a build failure, not a
  * review finding.
  */
 export function generateTheme(options: GenerateThemeOptions): TokenSet {

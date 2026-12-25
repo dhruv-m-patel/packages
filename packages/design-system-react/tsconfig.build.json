@@ -11,9 +11,14 @@
     "node_modules",
     "dist",
     "tests",
-    "src/**/*.test.{ts,tsx}",
+    "src/**/*.test.ts",
+    "src/**/*.test.tsx",
     "src/**/*.stories.tsx",
     "vite.config.ts",
-    "vitest.config.ts"
+    "vitest.config.ts",
+    "src/**/*.stories.ts",
+    "src/setupTests.ts",
+    "storybook-static",
+    "scripts"
   ]
 }

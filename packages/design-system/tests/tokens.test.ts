@@ -174,7 +174,7 @@ describe('legacyTokenSet', () => {
   });
 });
 
-describe('defaultTokenSet — regenerated through the gates (step 2.8)', () => {
+describe('defaultTokenSet — regenerated through the gates', () => {
   const generated = defaultTokenSet();
   const legacy = legacyTokenSet();
 

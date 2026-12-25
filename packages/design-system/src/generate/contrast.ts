@@ -11,7 +11,7 @@ export const NON_TEXT_CONTRAST_MIN = 3;
  * WCAG 2.x contrast ratio between two OKLCH colours.
  *
  * The ratio is defined on sRGB relative luminance, so the inputs are converted
- * for the measurement only — nothing is written back in sRGB (SC10).
+ * for the measurement only — nothing is written back in sRGB.
  */
 export function contrastRatio(a: OklchColor, b: OklchColor): number {
   return wcagContrast(a, b);

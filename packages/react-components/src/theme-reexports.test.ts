@@ -6,7 +6,7 @@ import * as library from './index';
  * assertions pin the surface an app sees, so the move cannot silently drop a
  * name that consumers import.
  */
-describe('theme re-exports (SC4)', () => {
+describe('theme re-exports', () => {
   it('still exposes the theme surface from the library barrel', () => {
     for (const name of [
       'ThemeProvider',

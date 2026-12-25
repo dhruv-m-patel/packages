@@ -27,7 +27,7 @@ function Probe() {
 
 const root = () => document.documentElement;
 
-describe('ThemeProvider — DOM footprint (SC5)', () => {
+describe('ThemeProvider — DOM footprint', () => {
   it('renders no element of its own', () => {
     const { container } = render(
       <ThemeProvider>
@@ -90,7 +90,7 @@ describe('ThemeProvider — overrides reach portalled content', () => {
     expect(root().contains(portalled)).toBe(true);
   });
 
-  it('still forwards the deprecated overrides alias to defineTheme (6.3)', () => {
+  it('still forwards the deprecated overrides alias to defineTheme', () => {
     // The prop is deprecated, not removed: dropping it would force a major
     // bump on every react-components consumer.
     render(
@@ -210,7 +210,7 @@ describe('ThemeProvider — overrides reach portalled content', () => {
   });
 });
 
-describe('useTheme — surface preserved (5.3)', () => {
+describe('useTheme — surface preserved', () => {
   it('defaults to system', () => {
     render(
       <ThemeProvider>
@@ -316,7 +316,7 @@ describe('useTheme — surface preserved (5.3)', () => {
   });
 });
 
-describe('server rendering (5.5)', () => {
+describe('server rendering', () => {
   it('renders without a DOM and without resolving preference in an effect', () => {
     // `useSyncExternalStore` needs a server snapshot or this throws. The
     // snapshot is `light`, which is what `:root` paints unconditionally, so the

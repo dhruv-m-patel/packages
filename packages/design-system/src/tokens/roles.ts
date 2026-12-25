@@ -93,7 +93,7 @@ export function legacyTokenSet(): TokenSet {
 }
 
 /**
- * The default token set, generated through the contrast gates (step 2.8).
+ * The default token set, generated through the contrast gates.
  *
  * Every foreground/background pair clears 4.5:1 and every focus ring clears
  * 3:1 by construction — the gate throws otherwise, so a failing default cannot

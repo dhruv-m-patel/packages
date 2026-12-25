@@ -26,7 +26,7 @@ export interface ThemeScopeProps {
 }
 
 /**
- * Themes one subtree independently of the document (SC6).
+ * Themes one subtree independently of the document.
  *
  * The role values are written as inline custom properties on the scope element
  * itself, not only on its descendants — `semantic.css` scopes its mode blocks to

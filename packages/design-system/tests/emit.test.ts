@@ -42,7 +42,7 @@ describe('emitSemanticCss', () => {
     }
   });
 
-  it('emits unprefixed role names (D9)', () => {
+  it('emits unprefixed role names', () => {
     expect(css).toContain('--primary: oklch(0.545 0.19 292);');
     expect(css).not.toContain('--ds-primary');
     expect(css).not.toContain('--color-primary');
@@ -58,7 +58,7 @@ describe('emitSemanticCss', () => {
   });
 });
 
-describe('reduced motion (SC16)', () => {
+describe('reduced motion', () => {
   const css = emitSemanticCss(set);
 
   it('emits the media query', () => {
@@ -82,7 +82,7 @@ describe('reduced motion (SC16)', () => {
   });
 });
 
-describe('forced colors (SC17)', () => {
+describe('forced colors', () => {
   const css = emitSemanticCss(set);
 
   it('emits the block', () => {
@@ -214,7 +214,7 @@ describe('emitDtcgTokens', () => {
   const doc = emitDtcgTokens(set);
   const json = JSON.stringify(doc);
 
-  it('collapses no colour to sRGB hex (SC10)', () => {
+  it('collapses no colour to sRGB hex', () => {
     const values = [...json.matchAll(/"\$value":"([^"]+)"/g)].map((m) => m[1]);
     expect(values.length).toBeGreaterThan(0);
     for (const value of values) {

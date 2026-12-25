@@ -16,7 +16,7 @@ export type {
 // Components
 export { ThemeScope, type ThemeScopeProps } from './components/ThemeScope';
 
-// Re-exported from the core so consumers need not install it directly (R2).
+// Re-exported from the core so consumers need not install it directly.
 // `@dhruv-m-patel/design-system/node` is not re-exported: it imports `node:fs`.
 export { defineTheme, generateTheme } from '@dhruv-m-patel/design-system';
 export type {

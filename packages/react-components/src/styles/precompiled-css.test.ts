@@ -45,7 +45,7 @@ function componentClassNames(): Set<string> {
   return names;
 }
 
-describe('precompiled utility CSS (SC8)', () => {
+describe('precompiled utility CSS', () => {
   it('resolves .bg-primary to the role token', () => {
     expect(utilities).toMatch(
       /\.bg-primary\s*\{[^}]*background-color:\s*var\(--primary\)/

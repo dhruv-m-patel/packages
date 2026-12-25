@@ -4,7 +4,7 @@ import { roleOrder } from '../tokens/roles';
 /**
  * Generates a DESIGN.md document from a `TokenSet`.
  *
- * One-way by design (D8). The format is a lossy view of this package's tokens —
+ * One-way by design. The format is a lossy view of this package's tokens —
  * it has no notion of the three-state mode handling, and its exporters collapse
  * OKLCH to sRGB hex — so it is written for agents and humans to read and for
  * `design.md lint` to check, never parsed back as a source of truth.
@@ -47,7 +47,7 @@ omitted:
   - section: spacing
     reason: 'Spacing is left to the consuming framework; this package owns colour, shape and motion.'
   - section: components
-    reason: 'No component token tier — at ~41 components the tier costs more than it returns (D4).'
+    reason: 'No component token tier — at ~41 components the tier costs more than it returns.'
 ---
 
 # ${options.name}

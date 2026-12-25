@@ -3,7 +3,7 @@ import semanticCss from '../../dist/css/semantic.css?raw';
 import { el, section } from './story-utils';
 
 /**
- * SC1 made executable: role tokens render with no Tailwind and no build step.
+ * Role tokens render with no Tailwind and no build step.
  *
  * The page is rendered inside an iframe built from `srcdoc` so it inherits
  * nothing from Storybook's preview — not the preview's own stylesheets, not a

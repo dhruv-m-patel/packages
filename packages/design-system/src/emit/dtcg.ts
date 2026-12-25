@@ -18,7 +18,7 @@ function colorToken(value: OklchColor | string): DtcgToken {
  * W3C Design Tokens Community Group format.
  *
  * Colours stay as `oklch()` strings rather than being converted to sRGB hex
- * (SC10). The shipped palette lives outside the sRGB gamut in places, so a hex
+ *. The shipped palette lives outside the sRGB gamut in places, so a hex
  * round-trip is lossy and silently changes the design. Tools that need hex can
  * convert downstream, where the loss is visible.
  *

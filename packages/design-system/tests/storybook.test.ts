@@ -29,7 +29,7 @@ describe('storybook configuration', () => {
     )
   );
 
-  it('runs on the html-vite framework, never react (D12, SC12)', () => {
+  it('runs on the html-vite framework, never react', () => {
     expect(main).toContain("name: '@storybook/html-vite'");
     expect(main).not.toMatch(/react/i);
   });
@@ -48,7 +48,7 @@ describe('storybook configuration', () => {
   });
 });
 
-describe('tokens-only story — SC1 made executable', () => {
+describe('tokens-only story — tokens with no Tailwind', () => {
   const source = read('tokens-only.stories.ts');
 
   it('imports exactly one stylesheet, and it is semantic.css', () => {

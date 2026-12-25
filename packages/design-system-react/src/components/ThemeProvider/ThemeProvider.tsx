@@ -58,7 +58,7 @@ function readStored(storageKey: string, fallback: ThemeMode): ThemeMode {
 /**
  * Provides theme state and writes the mode to the document element.
  *
- * Renders **no DOM node of its own** (SC5). The previous implementation wrapped
+ * Renders **no DOM node of its own**. The previous implementation wrapped
  * children in a `<div>` carrying override custom properties inline, which meant
  * anything rendered through a portal — every Radix overlay, so every Dialog,
  * Popover, Tooltip and Toast — mounted outside that div and silently fell back

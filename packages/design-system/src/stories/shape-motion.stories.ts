@@ -38,7 +38,7 @@ export const Typeface: StoryObj = {
 /**
  * Hover to run each duration. Under `prefers-reduced-motion: reduce` every
  * duration resolves to `0ms` from the stylesheet, so the transition stops
- * without the story knowing anything about the preference (SC16).
+ * without the story knowing anything about the preference.
  */
 export const Motion: StoryObj = {
   render: () => {
