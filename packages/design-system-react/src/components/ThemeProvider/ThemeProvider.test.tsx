@@ -4,7 +4,7 @@ import { createPortal } from 'react-dom';
 import { renderToString } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import { ThemeProvider } from './ThemeProvider';
-import { useTheme } from './useTheme';
+import { useTheme } from '../../theme/useTheme';
 
 function Probe() {
   const { theme, resolvedTheme, setTheme, toggleTheme } = useTheme();
@@ -116,8 +116,9 @@ describe('ThemeProvider — overrides reach portalled content', () => {
     expect(root().style.getPropertyValue('--ring')).toBe('oklch(0.3 0.1 292)');
   });
 
-  it('re-gates when the mode changes under a mode-specific override', async () => {
+  it('falls back instead of crashing when the mode changes', async () => {
     const user = userEvent.setup();
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     render(
       <ThemeProvider
         defaultTheme="light"
@@ -126,10 +127,51 @@ describe('ThemeProvider — overrides reach portalled content', () => {
         <Probe />
       </ThemeProvider>
     );
-    // Switching to dark re-runs defineTheme for dark, where this ring fails.
-    await expect(user.click(screen.getByText('toggle'))).rejects.toThrow(
-      /contrast/i
+    expect(root().style.getPropertyValue('--ring')).toBe('oklch(0.3 0.1 292)');
+
+    // This ring clears 3:1 in light and fails it in dark. A throw here would
+    // crash the host app on a user-facing toggle, so dark falls back to the
+    // generated default and says so once.
+    await user.click(screen.getByText('toggle'));
+    expect(screen.getByTestId('resolved').textContent).toBe('dark');
+    expect(root().style.getPropertyValue('--ring')).not.toBe(
+      'oklch(0.3 0.1 292)'
     );
+    expect(root().style.getPropertyValue('--ring')).not.toBe('');
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('"ring"'));
+  });
+
+  it('keeps the roles that pass and drops only the one that fails', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    render(
+      <ThemeProvider
+        defaultTheme="dark"
+        overrides={{
+          primary: 'oklch(0.48 0.15 145)',
+          ring: 'oklch(0.3 0.1 292)',
+        }}
+      >
+        <Probe />
+      </ThemeProvider>
+    );
+    expect(root().style.getPropertyValue('--primary')).toBe(
+      'oklch(0.48 0.15 145)'
+    );
+    expect(root().style.getPropertyValue('--ring')).not.toBe(
+      'oklch(0.3 0.1 292)'
+    );
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('"ring"'));
+  });
+
+  it('still rejects a malformed value rather than absorbing it', () => {
+    // A bad value is a mistake to fix, not a contrast tradeoff to absorb.
+    expect(() =>
+      render(
+        <ThemeProvider overrides={{ primary: '#7c3aed' }}>
+          <Probe />
+        </ThemeProvider>
+      )
+    ).toThrow(/oklch/i);
   });
 
   it('writes no custom properties when given no overrides', () => {
@@ -152,14 +194,19 @@ describe('ThemeProvider — overrides reach portalled content', () => {
     expect(root().style.getPropertyValue('--primary')).toBe('');
   });
 
-  it('rejects an override that breaks a contrast pair', () => {
-    expect(() =>
-      render(
-        <ThemeProvider overrides={{ background: 'oklch(0.5 0 0)' }}>
-          <Probe />
-        </ThemeProvider>
-      )
-    ).toThrow(/contrast/i);
+  it('never renders a value that fails its floor', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    render(
+      <ThemeProvider overrides={{ background: 'oklch(0.5 0 0)' }}>
+        <Probe />
+      </ThemeProvider>
+    );
+    // A mid-grey background cannot carry the default foreground, so it is
+    // refused and the default background renders.
+    expect(root().style.getPropertyValue('--background')).not.toBe(
+      'oklch(0.5 0 0)'
+    );
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('"background"'));
   });
 });
 

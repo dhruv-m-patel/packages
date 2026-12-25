@@ -8,9 +8,14 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { defineTheme, roleOrder } from '@dhruv-m-patel/design-system';
-import { useSystemTheme } from './system-theme';
-import type { ColorPalette, ThemeContextValue, ThemeMode } from './types';
+import { roleOrder } from '@dhruv-m-patel/design-system';
+import { resolveOverrides, warnDropped } from '../../theme/resolve-overrides';
+import { useSystemTheme } from '../../theme/system-theme';
+import type {
+  ColorPalette,
+  ThemeContextValue,
+  ThemeMode,
+} from '../../theme/types';
 
 const STORAGE_KEY = 'ui-theme';
 
@@ -89,14 +94,12 @@ export function ThemeProvider({
 
   const overrideValues = useMemo(() => {
     if (!overrides || Object.keys(overrides).length === 0) return undefined;
-    // Only the mode actually on screen is overridden. Writing one flat palette
-    // into both modes cannot satisfy the gates: a `ring` bright enough to clear
-    // 3:1 against dark `muted` (oklch(0.35 0.015 250)) is too bright to clear it
-    // against white, so no single value passes both — measured, not assumed.
-    // `defineTheme` validates each value and re-runs both contrast gates, so an
-    // override that drops a pair below its floor throws here rather than
-    // shipping.
-    return defineTheme({ tokens: { roles: { [resolvedTheme]: overrides } } });
+    // Only the mode on screen is overridden, and a role whose value fails that
+    // mode's floor falls back to the generated default rather than throwing —
+    // see resolve-overrides for why a toggle must not crash the host app.
+    const { set, dropped } = resolveOverrides(overrides, resolvedTheme);
+    warnDropped(dropped, resolvedTheme);
+    return set;
   }, [overrides, resolvedTheme]);
 
   useEffect(() => {

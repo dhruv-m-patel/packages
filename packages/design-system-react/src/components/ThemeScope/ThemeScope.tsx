@@ -6,11 +6,8 @@ import {
   type ElementType,
   type ReactNode,
 } from 'react';
-import {
-  defaultTokenSet,
-  defineTheme,
-  roleOrder,
-} from '@dhruv-m-patel/design-system';
+import { defaultTokenSet, roleOrder } from '@dhruv-m-patel/design-system';
+import { resolveOverrides } from '../../theme/resolve-overrides';
 import type { ColorPalette, ResolvedTheme } from '../../theme/types';
 
 export interface ThemeScopeProps {
@@ -53,9 +50,9 @@ export function ThemeScope({
   const roleProperties = useMemo(() => {
     const set =
       overrides && Object.keys(overrides).length > 0
-        ? // Only this scope's own mode is overridden — see ThemeProvider for why
-          // one palette cannot satisfy both modes' contrast gates.
-          defineTheme({ tokens: { roles: { [mode]: overrides } } })
+        ? // Only this scope's own mode is overridden, with the same per-role
+          // fallback the provider uses.
+          resolveOverrides(overrides, mode).set
         : defaultTokenSet();
     const properties: Record<string, string> = {};
     for (const role of roleOrder) {

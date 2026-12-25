@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { ThemeProvider } from './ThemeProvider';
-import { useTheme } from './useTheme';
+import { useTheme } from '../../theme/useTheme';
 
 const meta: Meta<typeof ThemeProvider> = {
   title: 'Theming/ThemeProvider',

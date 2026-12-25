@@ -2,8 +2,8 @@
 // React bindings for the design system: attribute-based theming, scoped overrides
 
 // Theme
-export { ThemeContext, ThemeProvider } from './theme/ThemeProvider';
-export type { ThemeProviderProps } from './theme/ThemeProvider';
+export { ThemeContext, ThemeProvider } from './components/ThemeProvider';
+export type { ThemeProviderProps } from './components/ThemeProvider';
 export { useTheme } from './theme/useTheme';
 export { useSystemTheme } from './theme/system-theme';
 export type {
