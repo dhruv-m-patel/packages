@@ -1,6 +1,6 @@
 ---
 version: alpha
-name: 'dhruv-m-patel design system'
+name: '@dhruv-m-patel/design-system'
 description: 'A framework-agnostic token system: one brand colour in, a gamut-mapped OKLCH palette with light and dark roles out.'
 omitted:
   - section: typography
@@ -11,7 +11,7 @@ omitted:
     reason: 'No component token tier — at ~41 components the tier costs more than it returns.'
 ---
 
-# dhruv-m-patel design system
+# @dhruv-m-patel/design-system
 
 ## Overview
 

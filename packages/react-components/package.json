@@ -20,13 +20,14 @@
     "./styles": "./dist/styles/theme.css"
   },
   "files": [
-    "dist"
+    "dist",
+    "DESIGN.md"
   ],
   "sideEffects": [
     "**/*.css"
   ],
   "scripts": {
-    "build": "vite build && tsc -p tsconfig.build.json && node scripts/build-styles.mjs",
+    "build": "vite build && tsc -p tsconfig.build.json && node scripts/build-styles.mjs && node scripts/build-designmd.mjs",
     "dev": "vite build --watch",
     "lint": "eslint .",
     "test": "vitest run",
@@ -35,7 +36,8 @@
     "typecheck": "tsc --noEmit",
     "storybook": "storybook dev -p 6007",
     "build-storybook": "storybook build",
-    "clean": "rimraf dist storybook-static"
+    "clean": "rimraf dist storybook-static",
+    "design:lint": "node scripts/build-designmd.mjs --check && design.md lint DESIGN.md"
   },
   "peerDependencies": {
     "react": "^18.0.0 || ^19.0.0",
@@ -78,6 +80,8 @@
   },
   "devDependencies": {
     "@dhruv-m-patel/eslint-config-web": "workspace:^",
+    "@google/design.md": "^0.5.0",
+    "@storybook/addon-a11y": "^8",
     "@storybook/addon-essentials": "^8",
     "@storybook/addon-interactions": "^8",
     "@storybook/addon-links": "^8",

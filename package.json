@@ -39,7 +39,7 @@
     "ci:build": "turbo run build",
     "ci:test": "turbo run test:ci",
     "ci:lint": "eslint . && yarn prettier:verify",
-    "design:lint": "yarn workspace @dhruv-m-patel/design-system run design:lint",
+    "design:lint": "yarn workspace @dhruv-m-patel/design-system run design:lint && yarn workspace @dhruv-m-patel/design-system-react run design:lint && yarn workspace @dhruv-m-patel/react-components run design:lint",
     "clean": "turbo run clean",
     "dev": "turbo run dev",
     "test": "turbo run test",

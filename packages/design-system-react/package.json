@@ -16,7 +16,8 @@
     "./styles": "./dist/styles/theme.css"
   },
   "files": [
-    "dist"
+    "dist",
+    "DESIGN.md"
   ],
   "sideEffects": [
     "**/*.css"
@@ -28,7 +29,7 @@
     "access": "public"
   },
   "scripts": {
-    "build": "vite build && tsc -p tsconfig.build.json && node scripts/build-styles.mjs",
+    "build": "vite build && tsc -p tsconfig.build.json && node scripts/build-styles.mjs && node scripts/build-designmd.mjs",
     "dev": "vite build --watch",
     "clean": "rimraf dist storybook-static",
     "lint": "eslint .",
@@ -37,7 +38,8 @@
     "test:ci": "vitest run --coverage --reporter=default --reporter=verbose",
     "test:watch": "vitest",
     "storybook": "storybook dev -p 6009",
-    "build-storybook": "storybook build --disable-telemetry"
+    "build-storybook": "storybook build --disable-telemetry",
+    "design:lint": "node scripts/build-designmd.mjs --check && design.md lint DESIGN.md"
   },
   "dependencies": {
     "@dhruv-m-patel/design-system": "workspace:^"
@@ -48,6 +50,7 @@
   },
   "devDependencies": {
     "@dhruv-m-patel/eslint-config-web": "workspace:^",
+    "@google/design.md": "^0.5.0",
     "@storybook/addon-a11y": "^8",
     "@storybook/react": "^8",
     "@storybook/react-vite": "^8",

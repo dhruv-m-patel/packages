@@ -34,6 +34,8 @@ export { emitBaseCss, emitSemanticCss } from './emit/css';
 export { emitPreflightCss } from './emit/preflight.css';
 export { emitTailwindCss } from './emit/tailwind';
 export { emitDtcgTokens } from './emit/dtcg';
+export { emitDesignMd } from './emit/designmd';
+export type { DesignMdOptions } from './emit/designmd';
 export type { DtcgGroup, DtcgToken } from './emit/dtcg';
 
 export {
