@@ -1,0 +1,143 @@
+#!/usr/bin/env node
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
+import { parseArgs } from 'node:util';
+import { emitBaseCss, emitSemanticCss } from './emit/css';
+import { emitDesignMd } from './emit/designmd';
+import { emitDtcgTokens } from './emit/dtcg';
+import { emitPreflightCss } from './emit/preflight.css';
+import { emitTailwindCss } from './emit/tailwind';
+import { describeFailures } from './generate/contrast';
+import { findContrastFailures, findNonTextFailures } from './generate/theme';
+import { defaultTokenSet } from './tokens/roles';
+import type { ThemeMode, TokenSet } from './types';
+
+const USAGE = `ds — design token build, lint and diff
+
+USAGE  ds <command> [options]
+
+COMMANDS
+  build   Emit stylesheets, tokens.json and DESIGN.md
+  lint    Check every contrast pair in the token set
+  diff    Report which emitted artifacts differ from those on disk
+
+OPTIONS
+  --out <dir>   Output directory for stylesheets and tokens  (default: dist)
+  --root <dir>  Directory DESIGN.md is written to            (default: .)
+  --help        Show this message
+`;
+
+/** Every artifact `build` emits, keyed by its path relative to the package. */
+export function artifacts(
+  set: TokenSet,
+  options: { out: string; root: string }
+): Record<string, string> {
+  return {
+    [path.join(options.out, 'css', 'base.css')]: emitBaseCss(set),
+    [path.join(options.out, 'css', 'semantic.css')]: emitSemanticCss(set),
+    [path.join(options.out, 'css', 'preflight.css')]: emitPreflightCss(),
+    [path.join(options.out, 'css', 'theme.css')]: emitTailwindCss(set),
+    [path.join(options.out, 'tokens.json')]: `${JSON.stringify(
+      emitDtcgTokens(set),
+      null,
+      2
+    )}\n`,
+    [path.join(options.root, 'DESIGN.md')]: emitDesignMd(set, {
+      name: 'dhruv-m-patel design system',
+      description:
+        'A framework-agnostic token system: one brand colour in, a gamut-mapped OKLCH palette with light and dark roles out.',
+    }),
+  };
+}
+
+function build(options: { out: string; root: string }): number {
+  const written = artifacts(defaultTokenSet(), options);
+  for (const [file, content] of Object.entries(written)) {
+    mkdirSync(path.dirname(file), { recursive: true });
+    writeFileSync(file, content);
+    process.stdout.write(`wrote ${file}\n`);
+  }
+  return 0;
+}
+
+function lint(): number {
+  const set = defaultTokenSet();
+  const failures = (['light', 'dark'] as ThemeMode[]).flatMap((mode) =>
+    [
+      ...findContrastFailures(set.roles[mode]),
+      ...findNonTextFailures(set.roles[mode]),
+    ].map((failure) => ({
+      ...failure,
+      background: `${mode}.${failure.background}`,
+      foreground: `${mode}.${failure.foreground}`,
+    }))
+  );
+  if (failures.length > 0) {
+    process.stderr.write(`${describeFailures(failures)}\n`);
+    return 1;
+  }
+  process.stdout.write('every contrast pair clears its threshold\n');
+  return 0;
+}
+
+function diff(options: { out: string; root: string }): number {
+  const expected = artifacts(defaultTokenSet(), options);
+  const changed: string[] = [];
+  for (const [file, content] of Object.entries(expected)) {
+    let actual: string | undefined;
+    try {
+      actual = readFileSync(file, 'utf8');
+    } catch {
+      actual = undefined;
+    }
+    if (actual !== content) {
+      changed.push(actual === undefined ? `${file} (missing)` : file);
+    }
+  }
+  if (changed.length > 0) {
+    process.stderr.write(`out of date:\n  ${changed.join('\n  ')}\n`);
+    return 1;
+  }
+  process.stdout.write('every artifact matches the token set\n');
+  return 0;
+}
+
+export function run(argv: string[]): number {
+  const { values, positionals } = parseArgs({
+    args: argv,
+    options: {
+      out: { type: 'string', default: 'dist' },
+      root: { type: 'string', default: '.' },
+      help: { type: 'boolean', default: false },
+    },
+    allowPositionals: true,
+  });
+
+  const command = positionals[0];
+  if (values.help || command === undefined) {
+    process.stdout.write(USAGE);
+    return command === undefined && !values.help ? 1 : 0;
+  }
+
+  const options = { out: values.out, root: values.root };
+  switch (command) {
+    case 'build':
+      return build(options);
+    case 'lint':
+      return lint();
+    case 'diff':
+      return diff(options);
+    default:
+      process.stderr.write(`unknown command: ${command}\n${USAGE}`);
+      return 1;
+  }
+}
+
+/* c8 ignore start -- entry point, exercised through `run` in tests */
+if (
+  process.argv[1] &&
+  import.meta.url.endsWith(path.basename(process.argv[1]))
+) {
+  process.exitCode = run(process.argv.slice(2));
+}
+/* c8 ignore stop */

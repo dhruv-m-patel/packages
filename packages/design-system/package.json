@@ -44,20 +44,22 @@
     "node": ">= 22"
   },
   "scripts": {
-    "build": "vite build && tsc -p tsconfig.build.json",
+    "build": "vite build && tsc -p tsconfig.build.json && node dist/cli.js build",
     "dev": "vite build --watch",
     "clean": "rimraf dist",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:ci": "vitest run --coverage --reporter=default --reporter=verbose",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "design:lint": "node dist/cli.js lint && node dist/cli.js diff && design.md lint DESIGN.md"
   },
   "dependencies": {
     "culori": "^4.0.2"
   },
   "devDependencies": {
     "@dhruv-m-patel/eslint-config-core": "workspace:^",
+    "@google/design.md": "^0.5.0",
     "@types/culori": "^4.0.1",
     "@types/node": "^22.13.0",
     "@vitest/coverage-v8": "^3.0.0",

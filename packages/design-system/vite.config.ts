@@ -4,12 +4,14 @@ import path from 'path';
 export default defineConfig({
   build: {
     lib: {
-      entry: path.resolve(__dirname, 'src/index.ts'),
+      entry: {
+        index: path.resolve(__dirname, 'src/index.ts'),
+        cli: path.resolve(__dirname, 'src/cli.ts'),
+      },
       formats: ['es'],
-      fileName: 'index',
     },
     rollupOptions: {
-      external: ['culori', 'node:fs', 'node:path', 'node:url'],
+      external: ['culori', 'node:fs', 'node:path', 'node:url', 'node:util'],
       output: {
         preserveModules: true,
         preserveModulesRoot: 'src',
