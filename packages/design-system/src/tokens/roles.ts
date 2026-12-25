@@ -80,6 +80,15 @@ export const dimensions: DimensionTokens = {
   font: {
     sans: "'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif",
   },
+  duration: {
+    fast: '120ms',
+    normal: '200ms',
+    slow: '320ms',
+  },
+  ease: {
+    standard: 'cubic-bezier(0.2, 0, 0, 1)',
+    emphasized: 'cubic-bezier(0.3, 0, 0, 1)',
+  },
 };
 
 /** Resolves one mode's role references into concrete OKLCH values. */

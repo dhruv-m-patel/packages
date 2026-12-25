@@ -670,6 +670,7 @@ __metadata:
   resolution: "@dhruv-m-patel/design-system@workspace:packages/design-system"
   dependencies:
     "@dhruv-m-patel/eslint-config-core": "workspace:^"
+    "@types/culori": "npm:^4.0.1"
     "@types/node": "npm:^22.13.0"
     "@vitest/coverage-v8": "npm:^3.0.0"
     culori: "npm:^4.0.2"
@@ -4215,6 +4216,13 @@ __metadata:
   dependencies:
     "@types/node": "npm:*"
   checksum: 10/9545cc532c9218754443f48a0c98c1a9ba4af1fe54a3425c95de75ff3158147bb39e666cb7c6bf98cc56a9c6dc7b4ce5b2cbdae6b55d5942e50c81b76ed6b825
+  languageName: node
+  linkType: hard
+
+"@types/culori@npm:^4.0.1":
+  version: 4.0.1
+  resolution: "@types/culori@npm:4.0.1"
+  checksum: 10/34240fce795cdcbeefbbb4ec1fd6adec1c7edafa949131586176649c21d912236d151bf7af53de161454a6c2fa259a4ddd54f204c66e67e8b9ecfd90b9021c68
   languageName: node
   linkType: hard
 

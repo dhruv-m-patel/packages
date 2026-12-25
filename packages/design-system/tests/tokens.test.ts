@@ -153,7 +153,13 @@ describe('defaultTokenSet', () => {
     const set = defaultTokenSet();
     expect(Object.keys(set.roles)).toEqual(['light', 'dark']);
     expect(set.primitives).toBe(primitives);
-    expect(Object.keys(set.dimensions)).toEqual(['radius', 'shadow', 'font']);
+    expect(Object.keys(set.dimensions)).toEqual([
+      'radius',
+      'shadow',
+      'font',
+      'duration',
+      'ease',
+    ]);
     expect(set.dimensions.radius.md).toBe('0.375rem');
   });
 });

@@ -31,3 +31,39 @@ export { emitPreflightCss } from './emit/preflight.css';
 export { emitTailwindCss } from './emit/tailwind';
 export { emitDtcgTokens } from './emit/dtcg';
 export type { DtcgGroup, DtcgToken } from './emit/dtcg';
+
+export {
+  NON_TEXT_CONTRAST_MIN,
+  TEXT_CONTRAST_MIN,
+  contrastRatio,
+  describeFailures,
+  meetsNonTextContrast,
+  meetsTextContrast,
+} from './generate/contrast';
+export type { ContrastFailure } from './generate/contrast';
+export {
+  generateGrayScale,
+  generateScale,
+  grayRamp,
+  scaleSteps,
+  toSrgbGamut,
+} from './generate/scale';
+export type { GeneratedScale } from './generate/scale';
+export {
+  CONTRAST_PAIRS,
+  NON_TEXT_PAIRS,
+  UNGATED_BOUNDARY_PAIRS,
+  findContrastFailures,
+  findNonTextFailures,
+  generateTheme,
+  pickForeground,
+  pickMutedForeground,
+} from './generate/theme';
+export type { GenerateThemeOptions } from './generate/theme';
+export { defineTheme } from './define-theme';
+export type { DefineThemeOptions, TokenFile } from './define-theme';
+export {
+  FORCED_COLORS_ROLES,
+  emitForcedColors,
+  emitReducedMotion,
+} from './emit/css';

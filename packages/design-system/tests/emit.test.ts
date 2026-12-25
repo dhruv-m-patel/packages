@@ -4,7 +4,11 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { compile } from 'tailwindcss';
 import { describe, expect, it } from 'vitest';
-import { emitBaseCss, emitSemanticCss } from '../src/emit/css';
+import {
+  FORCED_COLORS_ROLES,
+  emitBaseCss,
+  emitSemanticCss,
+} from '../src/emit/css';
 import { emitDtcgTokens } from '../src/emit/dtcg';
 import { emitPreflightCss } from '../src/emit/preflight.css';
 import { emitTailwindCss } from '../src/emit/tailwind';
@@ -51,6 +55,56 @@ describe('emitSemanticCss', () => {
 
   it('is not wrapped in a cascade layer', () => {
     expect(css).not.toContain('@layer');
+  });
+});
+
+describe('reduced motion (SC16)', () => {
+  const css = emitSemanticCss(set);
+
+  it('emits the media query', () => {
+    expect(css).toContain('@media (prefers-reduced-motion: reduce)');
+  });
+
+  it('collapses every duration inside it to 0ms', () => {
+    const start = css.indexOf('@media (prefers-reduced-motion: reduce)');
+    const block = css.slice(start, css.indexOf('}\n}', start));
+    const durations = [...block.matchAll(/--duration-[\w-]+:\s*([^;]+);/g)].map(
+      (match) => match[1].trim()
+    );
+    expect(durations.length).toBe(Object.keys(set.dimensions.duration).length);
+    for (const value of durations) {
+      expect(value).toBe('0ms');
+    }
+  });
+
+  it('declares non-zero durations outside it', () => {
+    expect(css).toContain('--duration-normal: 200ms;');
+  });
+});
+
+describe('forced colors (SC17)', () => {
+  const css = emitSemanticCss(set);
+
+  it('emits the block', () => {
+    expect(css).toContain('@media (forced-colors: active)');
+  });
+
+  it('names every affected role', () => {
+    const start = css.indexOf('@media (forced-colors: active)');
+    const block = css.slice(start);
+    for (const [role, system] of Object.entries(FORCED_COLORS_ROLES)) {
+      expect(block, role).toContain(`--${role}: ${system};`);
+    }
+  });
+
+  it('covers every role in the set', () => {
+    expect(Object.keys(FORCED_COLORS_ROLES).sort()).toEqual(
+      [...roleOrder].sort()
+    );
+  });
+
+  it('opts no component out of the user preference', () => {
+    expect(css).not.toContain('forced-color-adjust: none');
   });
 });
 

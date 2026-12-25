@@ -74,11 +74,13 @@ export interface RoleTokens {
   [role: string]: OklchColor;
 }
 
-/** Non-colour design values. Shared across modes. Motion arrives in step 2.5. */
+/** Non-colour design values. Shared across modes. */
 export interface DimensionTokens {
   radius: Record<string, string>;
   shadow: Record<string, string>;
   font: Record<string, string>;
+  duration: Record<string, string>;
+  ease: Record<string, string>;
 }
 
 /** Everything an emitter needs: primitives, both role sets, and dimensions. */

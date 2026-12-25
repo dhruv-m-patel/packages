@@ -50,6 +50,76 @@ function dimensionBlock(set: TokenSet, indent: string): string[] {
 }
 
 /**
+ * Durations collapse to zero under `prefers-reduced-motion`. Easing curves are
+ * left alone: with a zero duration they have nothing to interpolate, and
+ * keeping them means a consumer who re-enables a specific transition still gets
+ * the right curve.
+ */
+export function emitReducedMotion(set: TokenSet): string[] {
+  return [
+    '@media (prefers-reduced-motion: reduce) {',
+    '  :root {',
+    ...Object.keys(set.dimensions.duration).map((name) =>
+      declare(`duration-${name}`, '0ms', '    ')
+    ),
+    '  }',
+    '}',
+  ];
+}
+
+/**
+ * Role tokens remapped to CSS system colours under `forced-colors: active`.
+ *
+ * In forced-colors mode the OS overrides colour, background-color,
+ * border-color and outline-color outright, so a palette that keeps its own
+ * values fights the user's contrast theme. Remapping the role tier to system
+ * keywords means components inherit the user's chosen colours without any
+ * component needing `forced-color-adjust: none` — which would opt out of the
+ * user's preference and is reserved for genuine colour swatches.
+ *
+ * `destructive`, `success` and `warning` have no system keyword. They fall back
+ * to the plain text pair, so status has to be carried by text or an icon rather
+ * than by colour alone — which WCAG 1.4.1 asks for regardless.
+ */
+export const FORCED_COLORS_ROLES: Readonly<Record<string, string>> = {
+  background: 'Canvas',
+  foreground: 'CanvasText',
+  card: 'Canvas',
+  'card-foreground': 'CanvasText',
+  popover: 'Canvas',
+  'popover-foreground': 'CanvasText',
+  primary: 'Highlight',
+  'primary-foreground': 'HighlightText',
+  secondary: 'ButtonFace',
+  'secondary-foreground': 'ButtonText',
+  muted: 'Canvas',
+  'muted-foreground': 'GrayText',
+  accent: 'Canvas',
+  'accent-foreground': 'CanvasText',
+  destructive: 'Canvas',
+  'destructive-foreground': 'CanvasText',
+  success: 'Canvas',
+  'success-foreground': 'CanvasText',
+  warning: 'Canvas',
+  'warning-foreground': 'CanvasText',
+  border: 'CanvasText',
+  input: 'CanvasText',
+  ring: 'Highlight',
+};
+
+export function emitForcedColors(): string[] {
+  return [
+    '@media (forced-colors: active) {',
+    '  :root {',
+    ...Object.entries(FORCED_COLORS_ROLES).map(([role, system]) =>
+      declare(role, system, '    ')
+    ),
+    '  }',
+    '}',
+  ];
+}
+
+/**
  * The role tier, in three states, in this order:
  *
  * 1. `:root` — light, the unconditional default.
@@ -81,6 +151,10 @@ export function emitSemanticCss(set: TokenSet): string {
     ":root[data-theme='dark'] {",
     ...roleBlock(set, 'dark', '  '),
     '}',
+    '',
+    ...emitReducedMotion(set),
+    '',
+    ...emitForcedColors(),
     '',
   ].join('\n');
 }
