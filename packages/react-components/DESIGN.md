@@ -1,7 +1,7 @@
 ---
 version: alpha
 name: '@dhruv-m-patel/react-components'
-description: 'The component library: the same OKLCH role tokens, shipped as a precompiled stylesheet with Tailwind utilities for the classes these components use.'
+description: 'A production-grade, themeable React component library with shadcn/ui patterns and Tailwind CSS v4'
 omitted:
   - section: typography
     reason: 'The package ships one font family and no type scale; applications own their scale.'
@@ -15,7 +15,7 @@ omitted:
 
 ## Overview
 
-The component library: the same OKLCH role tokens, shipped as a precompiled stylesheet with Tailwind utilities for the classes these components use.
+A production-grade, themeable React component library with shadcn/ui patterns and Tailwind CSS v4
 
 Every colour is authored in OKLCH and stays there: values are never round-tripped
 through sRGB hex, because parts of this palette sit outside the sRGB gamut and a

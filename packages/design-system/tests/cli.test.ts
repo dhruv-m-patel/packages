@@ -1,8 +1,14 @@
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { artifacts, run } from '../src/cli';
+import { artifacts, identityFrom, run } from '../src/cli';
 import { emitDesignMd } from '../src/emit/designmd';
 import { defaultTokenSet } from '../src/tokens/roles';
 
@@ -160,5 +166,80 @@ describe('emitDesignMd', () => {
       description: 'plain',
     });
     expect(quoted).toContain("name: 'A ''quoted'' name'");
+  });
+});
+
+describe('identityFrom', () => {
+  const root = path.join(tmpdir(), `ds-identity-${process.pid}`);
+
+  beforeEach(() => {
+    mkdirSync(root, { recursive: true });
+  });
+
+  afterEach(() => {
+    rmSync(root, { recursive: true, force: true });
+  });
+
+  function manifest(contents: unknown) {
+    writeFileSync(
+      path.join(root, 'package.json'),
+      JSON.stringify(contents),
+      'utf8'
+    );
+  }
+
+  it('names the document after the package it is written into', () => {
+    manifest({ name: '@acme/storefront', description: 'The shop' });
+    expect(identityFrom(root)).toEqual({
+      name: '@acme/storefront',
+      description: 'The shop',
+    });
+  });
+
+  it('falls back when there is no package.json', () => {
+    expect(identityFrom(path.join(root, 'absent'))).toEqual({
+      name: 'design system',
+      description: expect.stringContaining('framework-agnostic'),
+    });
+  });
+
+  it('falls back on a manifest with no name or description', () => {
+    manifest({ version: '1.0.0' });
+    expect(identityFrom(root).name).toBe('design system');
+  });
+
+  it('falls back on an empty name', () => {
+    manifest({ name: '', description: 'kept' });
+    const identity = identityFrom(root);
+    expect(identity.name).toBe('design system');
+    expect(identity.description).toBe('kept');
+  });
+
+  it('falls back on a non-string name', () => {
+    manifest({ name: 42 });
+    expect(identityFrom(root).name).toBe('design system');
+  });
+
+  it('falls back on malformed JSON', () => {
+    writeFileSync(path.join(root, 'package.json'), '{ not json', 'utf8');
+    expect(identityFrom(root).name).toBe('design system');
+  });
+
+  it('is what artifacts() uses for DESIGN.md', () => {
+    manifest({ name: '@acme/storefront', description: 'The shop' });
+    const design = artifacts(defaultTokenSet(), { out: 'dist', root })[
+      path.join(root, 'DESIGN.md')
+    ];
+    expect(design).toContain("name: '@acme/storefront'");
+  });
+
+  it('accepts an explicit identity over the manifest', () => {
+    manifest({ name: '@acme/storefront', description: 'The shop' });
+    const design = artifacts(defaultTokenSet(), {
+      out: 'dist',
+      root,
+      identity: { name: 'explicit', description: 'given' },
+    })[path.join(root, 'DESIGN.md')];
+    expect(design).toContain("name: 'explicit'");
   });
 });

@@ -1,7 +1,7 @@
 ---
 version: alpha
 name: '@dhruv-m-patel/design-system'
-description: 'A framework-agnostic token system: one brand colour in, a gamut-mapped OKLCH palette with light and dark roles out.'
+description: 'Framework-agnostic design token system with a generated OKLCH palette, light/dark roles and WCAG gates'
 omitted:
   - section: typography
     reason: 'The package ships one font family and no type scale; applications own their scale.'
@@ -15,7 +15,7 @@ omitted:
 
 ## Overview
 
-A framework-agnostic token system: one brand colour in, a gamut-mapped OKLCH palette with light and dark roles out.
+Framework-agnostic design token system with a generated OKLCH palette, light/dark roles and WCAG gates
 
 Every colour is authored in OKLCH and stays there: values are never round-tripped
 through sRGB hex, because parts of this palette sit outside the sRGB gamut and a

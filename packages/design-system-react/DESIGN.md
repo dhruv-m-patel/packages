@@ -1,7 +1,7 @@
 ---
 version: alpha
 name: '@dhruv-m-patel/design-system-react'
-description: 'React bindings for the design system: the same OKLCH role tokens, applied through ThemeProvider and ThemeScope, with no Tailwind requirement.'
+description: 'React bindings for @dhruv-m-patel/design-system: attribute-based theming with scoped overrides'
 omitted:
   - section: typography
     reason: 'The package ships one font family and no type scale; applications own their scale.'
@@ -15,7 +15,7 @@ omitted:
 
 ## Overview
 
-React bindings for the design system: the same OKLCH role tokens, applied through ThemeProvider and ThemeScope, with no Tailwind requirement.
+React bindings for @dhruv-m-patel/design-system: attribute-based theming with scoped overrides
 
 Every colour is authored in OKLCH and stays there: values are never round-tripped
 through sRGB hex, because parts of this palette sit outside the sRGB gamut and a

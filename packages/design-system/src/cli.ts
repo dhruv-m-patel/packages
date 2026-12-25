@@ -4,6 +4,7 @@ import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { emitBaseCss, emitSemanticCss } from './emit/css';
 import { emitDesignMd } from './emit/designmd';
+import type { DesignMdOptions } from './emit/designmd';
 import { emitDtcgTokens } from './emit/dtcg';
 import { emitPreflightCss } from './emit/preflight.css';
 import { emitTailwindCss } from './emit/tailwind';
@@ -28,9 +29,45 @@ OPTIONS
 `;
 
 /** Every artifact `build` emits, keyed by its path relative to the package. */
+const FALLBACK_IDENTITY: DesignMdOptions = {
+  name: 'design system',
+  description:
+    'A framework-agnostic token system: one brand colour in, a gamut-mapped OKLCH palette with light and dark roles out.',
+};
+
+/**
+ * Names the generated DESIGN.md after the package it is written into.
+ *
+ * `ds build` runs in a consumer's repository as often as in this one, so the
+ * identity has to come from that repository rather than being baked in — a
+ * consumer who ran this previously got this package's name in their own
+ * document. `name` and `description` are read from the `package.json` beside
+ * the target directory; either one missing falls back.
+ */
+export function identityFrom(root: string): DesignMdOptions {
+  try {
+    const manifest = JSON.parse(
+      readFileSync(path.join(root, 'package.json'), 'utf8')
+    ) as { name?: unknown; description?: unknown };
+    return {
+      name:
+        typeof manifest.name === 'string' && manifest.name.length > 0
+          ? manifest.name
+          : FALLBACK_IDENTITY.name,
+      description:
+        typeof manifest.description === 'string' &&
+        manifest.description.length > 0
+          ? manifest.description
+          : FALLBACK_IDENTITY.description,
+    };
+  } catch {
+    return FALLBACK_IDENTITY;
+  }
+}
+
 export function artifacts(
   set: TokenSet,
-  options: { out: string; root: string }
+  options: { out: string; root: string; identity?: DesignMdOptions }
 ): Record<string, string> {
   return {
     [path.join(options.out, 'css', 'base.css')]: emitBaseCss(set),
@@ -42,11 +79,10 @@ export function artifacts(
       null,
       2
     )}\n`,
-    [path.join(options.root, 'DESIGN.md')]: emitDesignMd(set, {
-      name: 'dhruv-m-patel design system',
-      description:
-        'A framework-agnostic token system: one brand colour in, a gamut-mapped OKLCH palette with light and dark roles out.',
-    }),
+    [path.join(options.root, 'DESIGN.md')]: emitDesignMd(
+      set,
+      options.identity ?? identityFrom(options.root)
+    ),
   };
 }
 

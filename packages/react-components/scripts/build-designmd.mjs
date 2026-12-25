@@ -1,7 +1,9 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { createRequire } from 'node:module';
 import { defaultTokenSet, emitDesignMd } from '@dhruv-m-patel/design-system';
-import { designMd } from './designmd.config.mjs';
+
+const { name, description } = createRequire(import.meta.url)('../package.json');
 
 /**
  * Generates this package's DESIGN.md from the same `TokenSet` the stylesheet is
@@ -14,7 +16,10 @@ import { designMd } from './designmd.config.mjs';
  * difference, which is what keeps it honest in CI.
  */
 const target = path.join(import.meta.dirname, '..', 'DESIGN.md');
-const generated = emitDesignMd(defaultTokenSet(), designMd);
+// Named after the package it is written into, the same way `ds build` names a
+// consumer's document: the package name is what identifies the document, and a
+// second copy of that string in a config file is a thing to forget.
+const generated = emitDesignMd(defaultTokenSet(), { name, description });
 
 if (process.argv.includes('--check')) {
   let actual;
