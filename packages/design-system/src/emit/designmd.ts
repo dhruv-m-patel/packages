@@ -18,14 +18,19 @@ export interface DesignMdOptions {
   description: string;
 }
 
-/** Quotes a YAML scalar and escapes embedded quotes, so `: ` stays literal. */
+/**
+ * Quotes a YAML scalar so `: ` inside it stays literal. Single quotes to match
+ * the repo's Prettier config — this file is generated and checked in, and
+ * `ds diff` compares it byte-for-byte, so it has to come out already formatted.
+ * In single-quoted YAML a quote escapes by doubling; nothing else does.
+ */
 function yamlScalar(value: string): string {
-  return `"${value.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`;
+  return `'${value.replace(/'/g, "''")}'`;
 }
 
 function colorGroup(set: TokenSet, mode: ThemeMode, indent: string): string[] {
   return roleOrder.map(
-    (role) => `${indent}${role}: "${set.roles[mode][role]}"`
+    (role) => `${indent}${role}: '${set.roles[mode][role]}'`
   );
 }
 
@@ -38,11 +43,11 @@ name: ${yamlScalar(options.name)}
 description: ${yamlScalar(options.description)}
 omitted:
   - section: typography
-    reason: "The package ships one font family and no type scale; applications own their scale."
+    reason: 'The package ships one font family and no type scale; applications own their scale.'
   - section: spacing
-    reason: "Spacing is left to the consuming framework; this package owns colour, shape and motion."
+    reason: 'Spacing is left to the consuming framework; this package owns colour, shape and motion.'
   - section: components
-    reason: "No component token tier — at ~41 components the tier costs more than it returns (D4)."
+    reason: 'No component token tier — at ~41 components the tier costs more than it returns (D4).'
 ---
 
 # ${options.name}
@@ -82,7 +87,7 @@ A four-step radius scale. \`md\` is the default for controls, \`lg\` for surface
 \`\`\`yaml
 rounded:
 ${Object.entries(radius)
-  .map(([step, value]) => `  ${step}: "${value}"`)
+  .map(([step, value]) => `  ${step}: '${value}'`)
   .join('\n')}
 \`\`\`
 
@@ -95,14 +100,14 @@ requirement.
 \`\`\`yaml
 motion:
   fast:
-    duration: "${duration.fast}"
-    timingFunction: "${ease.standard}"
+    duration: '${duration.fast}'
+    timingFunction: '${ease.standard}'
   normal:
-    duration: "${duration.normal}"
-    timingFunction: "${ease.standard}"
+    duration: '${duration.normal}'
+    timingFunction: '${ease.standard}'
   slow:
-    duration: "${duration.slow}"
-    timingFunction: "${ease.emphasized}"
+    duration: '${duration.slow}'
+    timingFunction: '${ease.emphasized}'
 \`\`\`
 
 ## Voice & Content Strategy

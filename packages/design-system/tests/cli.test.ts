@@ -117,22 +117,22 @@ describe('emitDesignMd', () => {
 
   it('quotes front-matter scalars so a colon stays literal', () => {
     expect(doc).toContain(
-      'description: "A description: with a colon, which YAML would mis-parse."'
+      "description: 'A description: with a colon, which YAML would mis-parse.'"
     );
-    expect(doc).toContain('name: "Test System"');
+    expect(doc).toContain("name: 'Test System'");
   });
 
   it('emits light and dark as token groups', () => {
     expect(doc).toContain('colors:\n  light:\n');
     expect(doc).toContain('  dark:\n');
-    expect(doc).toContain(`    primary: "${set.roles.light.primary}"`);
-    expect(doc).toContain(`    primary: "${set.roles.dark.primary}"`);
+    expect(doc).toContain(`    primary: '${set.roles.light.primary}'`);
+    expect(doc).toContain(`    primary: '${set.roles.dark.primary}'`);
   });
 
   it('keeps colours in OKLCH', () => {
-    const values = [...doc.matchAll(/: "(oklch\([^"]+\))"/g)].map((m) => m[1]);
+    const values = [...doc.matchAll(/: '(oklch\([^']+\))'/g)].map((m) => m[1]);
     expect(values.length).toBeGreaterThan(40);
-    expect(doc).not.toMatch(/: "#[0-9a-f]{6}"/i);
+    expect(doc).not.toMatch(/: '#[0-9a-f]{6}'/i);
   });
 
   it('declares the omitted sections with reasons', () => {
@@ -156,9 +156,9 @@ describe('emitDesignMd', () => {
 
   it('escapes a quote in a scalar', () => {
     const quoted = emitDesignMd(set, {
-      name: 'A "quoted" name',
+      name: "A 'quoted' name",
       description: 'plain',
     });
-    expect(quoted).toContain('name: "A \\"quoted\\" name"');
+    expect(quoted).toContain("name: 'A ''quoted'' name'");
   });
 });
