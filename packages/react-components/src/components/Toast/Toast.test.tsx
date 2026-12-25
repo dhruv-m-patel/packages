@@ -60,9 +60,9 @@ describe('Toast', () => {
         </Toast>
       );
       const toast = container.firstChild as HTMLElement;
-      expect(toast).toHaveClass('border-green-500');
-      expect(toast).toHaveClass('bg-green-50');
-      expect(toast).toHaveClass('text-green-900');
+      expect(toast).toHaveClass('border-success');
+      expect(toast).toHaveClass('bg-success');
+      expect(toast).toHaveClass('text-success-foreground');
     });
 
     it('renders title and description', () => {
@@ -300,7 +300,7 @@ describe('Toast', () => {
 
       const successToast =
         screen.getByText('Success').parentElement?.parentElement;
-      expect(successToast).toHaveClass('border-green-500');
+      expect(successToast).toHaveClass('border-success');
     });
 
     it('applies correct variant classes for destructive toast', async () => {

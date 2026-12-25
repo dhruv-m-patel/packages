@@ -90,6 +90,48 @@ describe('ThemeProvider — overrides reach portalled content', () => {
     expect(root().contains(portalled)).toBe(true);
   });
 
+  it('still forwards the deprecated overrides alias to defineTheme (6.3)', () => {
+    // The prop is deprecated, not removed: dropping it would force a major
+    // bump on every react-components consumer.
+    render(
+      <ThemeProvider overrides={{ ring: 'oklch(0.3 0.1 292)' }}>
+        <Probe />
+      </ThemeProvider>
+    );
+    expect(root().style.getPropertyValue('--ring')).toBe('oklch(0.3 0.1 292)');
+  });
+
+  it('overrides only the mode on screen, so each mode is gated on its own', () => {
+    // A ring at 0.3 lightness clears 3:1 against every light surface but fails
+    // every dark one. Overriding both modes at once would therefore throw for a
+    // value that is perfectly valid in light mode.
+    render(
+      <ThemeProvider
+        defaultTheme="light"
+        overrides={{ ring: 'oklch(0.3 0.1 292)' }}
+      >
+        <Probe />
+      </ThemeProvider>
+    );
+    expect(root().style.getPropertyValue('--ring')).toBe('oklch(0.3 0.1 292)');
+  });
+
+  it('re-gates when the mode changes under a mode-specific override', async () => {
+    const user = userEvent.setup();
+    render(
+      <ThemeProvider
+        defaultTheme="light"
+        overrides={{ ring: 'oklch(0.3 0.1 292)' }}
+      >
+        <Probe />
+      </ThemeProvider>
+    );
+    // Switching to dark re-runs defineTheme for dark, where this ring fails.
+    await expect(user.click(screen.getByText('toggle'))).rejects.toThrow(
+      /contrast/i
+    );
+  });
+
   it('writes no custom properties when given no overrides', () => {
     render(
       <ThemeProvider>

@@ -4,16 +4,19 @@
 // Utilities
 export { cn } from './lib/utils';
 
-// Theme
-export { ThemeProvider, type ThemeProviderProps } from './theme/ThemeProvider';
-export { useTheme } from './theme/useTheme';
-export { createTheme } from './theme/create-theme';
-export type {
-  ThemeMode,
-  ThemeConfig,
-  ColorPalette,
-  ThemeContextValue,
-} from './theme/types';
+// Theme — re-exported from @dhruv-m-patel/design-system-react so an adopting
+// app gets themeing without naming the design system packages itself (R2).
+export {
+  ThemeProvider,
+  ThemeScope,
+  defineTheme,
+  useTheme,
+  type ColorPalette,
+  type ThemeContextValue,
+  type ThemeMode,
+  type ThemeProviderProps,
+  type ThemeScopeProps,
+} from '@dhruv-m-patel/design-system-react';
 
 // Utility Components
 export { ClientOnly, type ClientOnlyProps } from './components/ClientOnly';

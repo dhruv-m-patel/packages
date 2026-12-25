@@ -665,7 +665,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@dhruv-m-patel/design-system-react@workspace:packages/design-system-react":
+"@dhruv-m-patel/design-system-react@workspace:^, @dhruv-m-patel/design-system-react@workspace:packages/design-system-react":
   version: 0.0.0-use.local
   resolution: "@dhruv-m-patel/design-system-react@workspace:packages/design-system-react"
   dependencies:
@@ -801,6 +801,8 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@dhruv-m-patel/react-components@workspace:packages/react-components"
   dependencies:
+    "@dhruv-m-patel/design-system": "workspace:^"
+    "@dhruv-m-patel/design-system-react": "workspace:^"
     "@dhruv-m-patel/eslint-config-web": "workspace:^"
     "@radix-ui/react-accordion": "npm:^1.2.0"
     "@radix-ui/react-aspect-ratio": "npm:^1.1.0"

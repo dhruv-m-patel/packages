@@ -23,7 +23,15 @@ export interface ThemeProviderProps {
   children: ReactNode;
   /** Initial theme mode. Defaults to 'system'. */
   defaultTheme?: ThemeMode;
-  /** Role overrides, validated and contrast-gated by `defineTheme`. */
+  /**
+   * Role overrides, validated and contrast-gated by `defineTheme`.
+   *
+   * @deprecated Kept as an alias so `react-components` consumers need no major
+   * bump. Prefer calling `defineTheme` once at build time and emitting the
+   * result, or `ThemeScope` for a subtree — both avoid re-running the contrast
+   * gates on every render and keep the values in the stylesheet where the first
+   * paint can use them.
+   */
   overrides?: Partial<ColorPalette>;
   /** localStorage key for persisting the preference. Defaults to 'ui-theme'. */
   storageKey?: string;
@@ -81,14 +89,15 @@ export function ThemeProvider({
 
   const overrideValues = useMemo(() => {
     if (!overrides || Object.keys(overrides).length === 0) return undefined;
-    // Applied to both modes, matching the flat palette the previous
-    // implementation wrote inline. `defineTheme` validates each value and
-    // re-runs both contrast gates, so an override that would drop a pair below
-    // its floor throws here rather than shipping.
-    return defineTheme({
-      tokens: { roles: { light: overrides, dark: overrides } },
-    });
-  }, [overrides]);
+    // Only the mode actually on screen is overridden. Writing one flat palette
+    // into both modes cannot satisfy the gates: a `ring` bright enough to clear
+    // 3:1 against dark `muted` (oklch(0.35 0.015 250)) is too bright to clear it
+    // against white, so no single value passes both — measured, not assumed.
+    // `defineTheme` validates each value and re-runs both contrast gates, so an
+    // override that drops a pair below its floor throws here rather than
+    // shipping.
+    return defineTheme({ tokens: { roles: { [resolvedTheme]: overrides } } });
+  }, [overrides, resolvedTheme]);
 
   useEffect(() => {
     const root = document.documentElement;

@@ -53,9 +53,9 @@ export function ThemeScope({
   const roleProperties = useMemo(() => {
     const set =
       overrides && Object.keys(overrides).length > 0
-        ? defineTheme({
-            tokens: { roles: { light: overrides, dark: overrides } },
-          })
+        ? // Only this scope's own mode is overridden — see ThemeProvider for why
+          // one palette cannot satisfy both modes' contrast gates.
+          defineTheme({ tokens: { roles: { [mode]: overrides } } })
         : defaultTokenSet();
     const properties: Record<string, string> = {};
     for (const role of roleOrder) {
