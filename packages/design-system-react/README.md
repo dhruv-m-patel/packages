@@ -7,38 +7,48 @@ document, a scope that themes one subtree, and the hooks that read both.
 
 `DESIGN.md` is a readable description of a palette — the roles, their values,
 the shape and motion tokens — that people and coding agents can consult. You do
-not need one, and nothing in these packages reads it. If you want one for your
-own application, two commands produce it:
+not need one, and nothing in these packages reads it.
+
+If you want one, you do **not** have to install anything. Run the generator
+straight from the registry:
 
 ```bash
-yarn add -D @dhruv-m-patel/design-system
-yarn ds design
+yarn dlx -p @dhruv-m-patel/design-system ds design
 ```
 
-That writes `DESIGN.md` beside your `package.json`, named and versioned from it.
-Add `--brand` to describe your own palette instead of the default:
+The `-p` is required because the binary is called `ds` while the package is
+`@dhruv-m-patel/design-system`. That writes `DESIGN.md` beside your
+`package.json`, named and versioned from it, and leaves nothing behind — no
+dependency, no lockfile entry.
+
+Describe your own palette instead of the default with `--brand`:
 
 ```bash
-yarn ds design --brand 'oklch(0.58 0.13 220)'
+yarn dlx -p @dhruv-m-patel/design-system ds design --brand 'oklch(0.58 0.13 220)'
 ```
 
 The colour is gamut-mapped and contrast-gated on the way in, so the document
-describes what you would actually ship, not what you asked for.
+describes what you would actually ship rather than what you asked for. A value
+that is not an `oklch()` colour exits non-zero with an example instead of
+guessing.
 
-To keep it honest in CI, `--check` regenerates in memory and exits non-zero when
-the committed file has drifted:
+To keep the committed file honest, `--check` regenerates in memory and exits
+non-zero when it has drifted. It needs no install either, so it works as a CI
+step as it stands:
 
 ```bash
-yarn ds design --check
+yarn dlx -p @dhruv-m-patel/design-system ds design --check
 ```
 
 Commit the result and treat it as output. Editing it by hand only makes
 `--check` fail.
 
-`@dhruv-m-patel/design-system` belongs in `devDependencies` for this and nothing
-else. Your tokens still arrive through the stylesheet you already import; adding
-the core at runtime means importing tokens from two places, which is how two
-copies drift.
+Keeping the core out of your dependencies is the point. Your tokens already
+arrive through the stylesheet this package publishes; installing the core as
+well means importing tokens from two places, which is how two copies drift. The
+one case that does need it as a `devDependency` is generating a document per
+palette when you ship more than one — that needs the `emitDesignMd` API rather
+than the command.
 
 ---
 

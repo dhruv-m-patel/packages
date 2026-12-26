@@ -255,3 +255,23 @@ Open the stories and look at both modes:
 ```bash
 yarn workspace @dhruv-m-patel/design-system-react run storybook   # :6009
 ```
+
+---
+
+## Generating a DESIGN.md
+
+A consumer of this package does not install `@dhruv-m-patel/design-system` to
+get a document. The generator runs from the registry:
+
+```bash
+yarn dlx -p @dhruv-m-patel/design-system ds design
+yarn dlx -p @dhruv-m-patel/design-system ds design --check   # CI, exits 1 on drift
+```
+
+The `-p` is required because the binary is `ds` and the package is
+`@dhruv-m-patel/design-system`. Never advise `yarn add -D` for this. The tokens
+already arrive through this package's own stylesheet, and holding the core as
+well means importing tokens from two places.
+
+`DESIGN.md` is output. Nothing in this package reads it, and a consumer's own
+document is never an input.

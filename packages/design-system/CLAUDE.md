@@ -203,9 +203,19 @@ ds --help
 | `--check`      | `false` | `design` only: regenerate in memory and exit 1 when the file on disk differs or is missing                           |
 
 `ds design` exists because `build` writes six artifacts and a consumer who wants
-only the document does not want the other five in their tree. Point a consumer
-at `ds design`, not at a hand-written build script, unless they need more than
-one palette — then they need `emitDesignMd` and `related` (§6).
+only the document does not want the other five in their tree.
+
+**Point a consumer at `yarn dlx -p @dhruv-m-patel/design-system ds design`, not
+at `yarn add -D`.** Most of them reach these tokens through `react-components`
+or the React adapter and should never hold this package as a dependency at all;
+`dlx` runs the binary from the registry and leaves nothing behind. The `-p` is
+required because the binary is `ds` while the package is
+`@dhruv-m-patel/design-system`.
+
+Only recommend a real `devDependency` when a consumer needs `emitDesignMd`
+itself — in practice, one document per palette when they ship more than one
+(§6). A hand-written build script for the single-palette case is the wrong
+advice; the command already does it.
 
 `build` emits six artifacts from `defaultTokenSet()`: the four stylesheets,
 `tokens.json`, and `DESIGN.md`.

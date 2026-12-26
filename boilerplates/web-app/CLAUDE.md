@@ -323,7 +323,13 @@ cannot know the choice without a cookie.
 
 ---
 
-`@dhruv-m-patel/design-system` is a **devDependency, and only that.** The app
+`@dhruv-m-patel/design-system` is a **devDependency, and only that — and this
+app is the exception, not the pattern.** A consumer who wants a single
+`DESIGN.md` installs nothing and runs
+`yarn dlx -p @dhruv-m-patel/design-system ds design`. This app holds the package
+because it generates a document _per brand_ and scopes a stylesheet per brand,
+which needs `emitDesignMd` and `emitSemanticCss` rather than the command. Do not
+copy the dependency into an app that only wants one palette. The app
 gets its tokens at runtime through `@dhruv-m-patel/react-components/styles`,
 which already carries them; the core is here solely so `yarn design:build` can
 generate `DESIGN.md` from the same token set the stylesheet is built from. An

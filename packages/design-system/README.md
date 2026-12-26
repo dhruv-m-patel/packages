@@ -393,21 +393,27 @@ boilerplate app's generated document before it passed its own.
 **`related` is the only cross-reference the format has.** It renders under
 Overview as a plain link list, introduced by a line the emitter writes.
 
-### The two-command path
+### One command, no install
 
-For a consumer who just wants a document for their own application, the CLI
-does it without any build script:
+Most people who want a document arrive through `react-components` or the React
+adapter and never install this package. They do not need to:
 
 ```bash
-yarn add -D @dhruv-m-patel/design-system
-yarn ds design                               # names it from your package.json
-yarn ds design --brand 'oklch(0.58 0.13 220)'  # your palette instead
-yarn ds design --check                       # fails when the committed file drifts
+yarn dlx -p @dhruv-m-patel/design-system ds design
+yarn dlx -p @dhruv-m-patel/design-system ds design --brand 'oklch(0.58 0.13 220)'
+yarn dlx -p @dhruv-m-patel/design-system ds design --check
 ```
 
-`ds design` writes `DESIGN.md` and nothing else — no stylesheets, no token file.
+The `-p` is required because the binary is `ds` and the package is
+`@dhruv-m-patel/design-system`. `ds design` writes `DESIGN.md` and nothing else
+— no stylesheets, no token file, no dependency, no lockfile entry.
+
+If the package is already a dependency, drop the `yarn dlx -p ...` prefix and
+run `yarn ds design` directly.
+
 Reach for the emitter below only when one command is not enough, which in
-practice means more than one palette.
+practice means more than one palette — that needs the API, and so a real
+`devDependency`.
 
 ### One document per palette
 
