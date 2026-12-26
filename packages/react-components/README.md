@@ -4,6 +4,45 @@ A production-grade, themeable React component library built on Radix UI primitiv
 
 ![CI Status](https://github.com/dhruv-m-patel/packages/workflows/build/badge.svg)
 
+## Generating your own DESIGN.md
+
+`DESIGN.md` is a readable description of a palette — the roles, their values,
+the shape and motion tokens — that people and coding agents can consult. You do
+not need one, and nothing in these packages reads it. If you want one for your
+own application, two commands produce it:
+
+```bash
+yarn add -D @dhruv-m-patel/design-system
+yarn ds design
+```
+
+That writes `DESIGN.md` beside your `package.json`, named and versioned from it.
+Add `--brand` to describe your own palette instead of the default:
+
+```bash
+yarn ds design --brand 'oklch(0.58 0.13 220)'
+```
+
+The colour is gamut-mapped and contrast-gated on the way in, so the document
+describes what you would actually ship, not what you asked for.
+
+To keep it honest in CI, `--check` regenerates in memory and exits non-zero when
+the committed file has drifted:
+
+```bash
+yarn ds design --check
+```
+
+Commit the result and treat it as output. Editing it by hand only makes
+`--check` fail.
+
+`@dhruv-m-patel/design-system` belongs in `devDependencies` for this and nothing
+else. Your tokens still arrive through the stylesheet you already import; adding
+the core at runtime means importing tokens from two places, which is how two
+copies drift.
+
+---
+
 ## What it is
 
 `@dhruv-m-patel/react-components` ships ~41 accessible, headless-by-default React components — buttons, dialogs, menus, forms, navigation, layout primitives — wired to a token-driven OKLCH theme. Components compose Radix UI primitives, are styled with Tailwind v4 utility classes, and follow shadcn/ui copy-this-into-your-app conventions while remaining a normal published npm package. ESM-only, fully typed, tree-shakeable.
