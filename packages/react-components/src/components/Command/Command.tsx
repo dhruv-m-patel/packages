@@ -180,6 +180,10 @@ const CommandSeparator = React.forwardRef<
   <CommandPrimitive.Separator
     ref={ref}
     className={cn('bg-border -mx-1 h-px', className)}
+    // A divider carries no content, and ARIA does not allow role="separator"
+    // inside the role="listbox" that CommandList renders. Hiding it keeps the
+    // visual division without breaking the list's required children.
+    aria-hidden
     {...props}
   />
 ));

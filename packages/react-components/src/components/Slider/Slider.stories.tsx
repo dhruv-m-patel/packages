@@ -5,6 +5,9 @@ const meta = {
   title: 'Components/Slider',
   component: Slider,
   tags: ['autodocs'],
+  args: {
+    'aria-label': 'Volume',
+  },
   argTypes: {
     defaultValue: {
       control: { type: 'object' },

@@ -1,4 +1,3 @@
-/* eslint-disable jsx-a11y/heading-has-content -- CardTitle forwards children via {...props} */
 import * as React from 'react';
 import { cn } from '@ui/lib/utils';
 
@@ -60,6 +59,7 @@ export type CardTitleProps = React.HTMLAttributes<HTMLHeadingElement>;
 
 const CardTitle = React.forwardRef<HTMLParagraphElement, CardTitleProps>(
   ({ className, ...props }, ref) => (
+    // eslint-disable-next-line jsx-a11y/heading-has-content -- CardTitle receives its children through {...props}
     <h3
       ref={ref}
       className={cn(

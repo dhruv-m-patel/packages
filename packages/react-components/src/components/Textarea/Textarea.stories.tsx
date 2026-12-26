@@ -38,6 +38,7 @@ export const WithValue: Story = {
   args: {
     value:
       'This is a sample text that has been entered into the textarea.\n\nIt supports multiple lines.',
+    'aria-label': 'Message',
   },
 };
 

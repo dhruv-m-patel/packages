@@ -135,6 +135,7 @@ export const OnIconButton: Story = {
             <path d="M12 16v-4" />
             <path d="M12 8h.01" />
           </svg>
+          <span className="sr-only">More information</span>
         </Button>
       </TooltipTrigger>
       <TooltipContent>
