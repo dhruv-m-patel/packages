@@ -9,6 +9,7 @@ import {
   emitBaseCss,
   emitSemanticCss,
 } from '../src/emit/css';
+import { emitDesignMd } from '../src/emit/designmd';
 import { emitDtcgTokens } from '../src/emit/dtcg';
 import { emitPreflightCss } from '../src/emit/preflight.css';
 import { emitTailwindCss } from '../src/emit/tailwind';
@@ -295,5 +296,58 @@ describe('emitSemanticCss scopes', () => {
     // specificity class, so the branded block wins wherever both match,
     // whatever order the files are concatenated in.
     expect(":root[data-brand='ocean']".match(/\[/g)).toHaveLength(1);
+  });
+});
+
+describe('emitDesignMd identity and cross-references', () => {
+  const identity = { name: 'acme', description: 'The Acme palette' };
+
+  it('uses the package defaults when no omissions are given', () => {
+    const doc = emitDesignMd(set, identity);
+    expect(doc).toContain('The package ships one font family');
+    expect(doc).toContain('No component token tier');
+  });
+
+  it('takes an application’s own omission reasons instead', () => {
+    const doc = emitDesignMd(set, {
+      ...identity,
+      omitted: [{ section: 'spacing', reason: 'Tailwind owns spacing here.' }],
+    });
+    expect(doc).toContain('Tailwind owns spacing here.');
+    expect(doc).not.toContain('No component token tier');
+    expect(doc).not.toContain('The package ships one font family');
+  });
+
+  it('links related documents under the overview', () => {
+    const doc = emitDesignMd(set, {
+      ...identity,
+      related: [
+        { label: 'Ocean', path: 'docs/design/ocean.md' },
+        { label: 'Sunset', path: 'docs/design/sunset.md' },
+      ],
+    });
+    expect(doc).toContain('- [Ocean](docs/design/ocean.md)');
+    expect(doc).toContain('- [Sunset](docs/design/sunset.md)');
+    expect(doc).toContain('ships more than one palette');
+  });
+
+  it('says nothing about other palettes when there are none', () => {
+    expect(emitDesignMd(set, identity)).not.toContain('more than one palette');
+  });
+
+  it('quotes an apostrophe the way prettier does, or the drift gate never passes', () => {
+    const doc = emitDesignMd(set, {
+      ...identity,
+      omitted: [{ section: 'spacing', reason: "Tailwind's own scale." }],
+    });
+    expect(doc).toContain('reason: "Tailwind\'s own scale."');
+  });
+
+  it('still doubles a quote when the value also carries a double quote', () => {
+    const doc = emitDesignMd(set, {
+      name: 'acme',
+      description: 'It\'s the "real" one',
+    });
+    expect(doc).toContain("description: 'It''s the \"real\" one'");
   });
 });

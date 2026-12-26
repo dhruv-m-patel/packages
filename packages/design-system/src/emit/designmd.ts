@@ -16,7 +16,41 @@ import { roleOrder } from '../tokens/roles';
 export interface DesignMdOptions {
   name: string;
   description: string;
+  /**
+   * Sections this document deliberately leaves out, with the reason.
+   *
+   * Defaults to the reasons that hold for this package. An application that
+   * generates its own document should state its own: the defaults talk about
+   * what "the package" ships, which reads as nonsense in an app's document.
+   */
+  omitted?: readonly { section: string; reason: string }[];
+  /**
+   * Other documents that describe the same system, as `[label, path]` pairs.
+   *
+   * An application that ships more than one palette generates one document per
+   * palette, and this is how the entry document points at them. The format has
+   * no cross-reference of its own, so they are listed as plain links.
+   */
+  related?: readonly { label: string; path: string }[];
 }
+
+const DEFAULT_OMITTED = [
+  {
+    section: 'typography',
+    reason:
+      'The package ships one font family and no type scale; applications own their scale.',
+  },
+  {
+    section: 'spacing',
+    reason:
+      'Spacing is left to the consuming framework; this package owns colour, shape and motion.',
+  },
+  {
+    section: 'components',
+    reason:
+      'No component token tier — at ~41 components the tier costs more than it returns.',
+  },
+] as const;
 
 /**
  * Quotes a YAML scalar so `: ` inside it stays literal. Single quotes to match
@@ -25,6 +59,12 @@ export interface DesignMdOptions {
  * In single-quoted YAML a quote escapes by doubling; nothing else does.
  */
 function yamlScalar(value: string): string {
+  // Prettier reformats a single-quoted YAML scalar containing an apostrophe to
+  // double quotes, which would put every generated document permanently out of
+  // date against its own drift check. Match that choice here instead.
+  if (value.includes("'") && !value.includes('"')) {
+    return `"${value}"`;
+  }
   return `'${value.replace(/'/g, "''")}'`;
 }
 
@@ -36,18 +76,20 @@ function colorGroup(set: TokenSet, mode: ThemeMode, indent: string): string[] {
 
 export function emitDesignMd(set: TokenSet, options: DesignMdOptions): string {
   const { radius, duration, ease, font } = set.dimensions;
+  const omitted = options.omitted ?? DEFAULT_OMITTED;
+  const related = options.related ?? [];
 
   return `---
 version: alpha
 name: ${yamlScalar(options.name)}
 description: ${yamlScalar(options.description)}
 omitted:
-  - section: typography
-    reason: 'The package ships one font family and no type scale; applications own their scale.'
-  - section: spacing
-    reason: 'Spacing is left to the consuming framework; this package owns colour, shape and motion.'
-  - section: components
-    reason: 'No component token tier — at ~41 components the tier costs more than it returns.'
+${omitted
+  .map(
+    (entry) =>
+      `  - section: ${entry.section}\n    reason: ${yamlScalar(entry.reason)}`
+  )
+  .join('\n')}
 ---
 
 # ${options.name}
@@ -55,7 +97,16 @@ omitted:
 ## Overview
 
 ${options.description}
+${
+  related.length > 0
+    ? `
+This system ships more than one palette. Each has its own document, generated
+from its own token set:
 
+${related.map((entry) => `- [${entry.label}](${entry.path})`).join('\n')}
+`
+    : ''
+}
 Every colour is authored in OKLCH and stays there: values are never round-tripped
 through sRGB hex, because parts of this palette sit outside the sRGB gamut and a
 hex round-trip would silently change the design.

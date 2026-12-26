@@ -160,12 +160,20 @@ describe('emitDesignMd', () => {
     ]);
   });
 
-  it('escapes a quote in a scalar', () => {
+  it('double-quotes a scalar carrying an apostrophe, as prettier would', () => {
     const quoted = emitDesignMd(set, {
       name: "A 'quoted' name",
       description: 'plain',
     });
-    expect(quoted).toContain("name: 'A ''quoted'' name'");
+    expect(quoted).toContain('name: "A \'quoted\' name"');
+  });
+
+  it('falls back to doubling when both quote kinds appear', () => {
+    const quoted = emitDesignMd(set, {
+      name: 'A \'quoted\' "name"',
+      description: 'plain',
+    });
+    expect(quoted).toContain("name: 'A ''quoted'' \"name\"'");
   });
 });
 
