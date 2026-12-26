@@ -143,6 +143,48 @@ What production gives you that `dev` does not:
 | Asset caching | none | `Cache-Control: public, max-age=31536000, immutable` |
 | HMR client | injected | absent |
 
+## Brand palettes
+
+The app ships three palettes and switches between them at runtime. `brands.json`
+is the only place a brand is declared; both the generator and the switcher in the
+header read it, so the UI cannot offer a brand that has no palette.
+
+```bash
+yarn design:build   # regenerate the stylesheet and the documents
+yarn design:lint    # regenerate in memory, fail if anything on disk drifted
+```
+
+`design:build` writes four files, all generated and none to be edited by hand:
+
+| File                            | What it is                                                                                      |
+| ------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `src/client/styles/brands.css`  | One token scope per brand, `:root[data-brand='<id>']`, plus an unscoped default                 |
+| `DESIGN.md`                     | The entry document, describing the palette `:root` serves and linking to the others             |
+| `docs/design/ocean.md`          | The Ocean palette                                                                               |
+| `docs/design/sunset.md`         | The Sunset palette                                                                              |
+
+Each brand is a separate token set with its own contrast-gated palette, so each
+keeps its own light, dark and system-preference states. Switching is one
+attribute on the document element — no second bundle and no re-render — and
+`BrandSwitcher` writes it on `documentElement` rather than a wrapper so anything
+portalled out of the tree is covered too.
+
+Adding a brand is one entry in `brands.json` and `yarn design:build`.
+
+One rough edge worth knowing: the server emits no `data-brand`, so the first
+paint uses the default palette and a stored choice is applied on hydration.
+Light and dark do not flash, because all three mode states live in the
+stylesheet; brand does, because the server cannot know the choice without a
+cookie.
+
+`@dhruv-m-patel/design-system` is a `devDependency` here **only** because this
+app generates a document and a scoped stylesheet per brand, which needs the
+emitter API. An app that wants a single `DESIGN.md` installs nothing:
+
+```bash
+yarn dlx -p @dhruv-m-patel/design-system ds design
+```
+
 ## Request flow
 
 ```
@@ -199,17 +241,26 @@ Both sit behind `ClientOnly` from `@dhruv-m-patel/react-components`, and
 Every other hook in the package reaches for the DOM only inside `useEffect` and
 server-renders fine.
 
-**3. Tailwind must be told to scan the component library.**
-`react-components` is consumed pre-built, so its utility classes live in
-`dist/`. Without this line in `src/styles.css` the components render
-structurally but lose most of their styling:
+**3. No `@source` line is needed for the component library.** It used to be:
+`react-components` is consumed pre-built, so Tailwind could not see the class
+names inside `dist/` and generated none of its utilities. The library now ships
+those utilities already compiled in its stylesheet, so
+`src/client/styles/theme.css` is just three imports:
 
 ```css
-@source '../node_modules/@dhruv-m-patel/react-components/dist';
+@import 'tailwindcss';
+@import '@dhruv-m-patel/react-components/styles';
+@import './brands.css';
 ```
 
-## Not wired up
+Adding an `@source` back would make Tailwind rescan the library and emit a
+second copy of every utility.
 
-`boilerplates/` is not in the root `workspaces` array, matching the other
-boilerplates, so this template is not installed, built, linted or tested by CI.
-Add `boilerplates/web-app` to `workspaces` if you want turbo to cover it.
+## How it sits in the monorepo
+
+Unlike the other boilerplates, `boilerplates/web-app` **is** in the root
+`workspaces` array, so turbo installs, builds, lints and tests it alongside the
+packages. It is `private`, and Changesets ignores it, so it is never published.
+
+That is deliberate: it is the first real consumer of every package here, and
+integration breaks show up in it before they reach anyone else.

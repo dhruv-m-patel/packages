@@ -20,35 +20,34 @@
     "./styles": "./dist/styles/theme.css"
   },
   "files": [
-    "dist"
+    "dist",
+    "DESIGN.md"
   ],
   "sideEffects": [
     "**/*.css"
   ],
   "scripts": {
-    "build": "vite build && tsc -p tsconfig.build.json && mkdir -p dist/styles && cp src/styles/theme.css dist/styles/theme.css",
+    "build": "vite build && tsc -p tsconfig.build.json && node scripts/build-styles.mjs && node scripts/build-designmd.mjs",
+    "build-storybook": "storybook build --disable-telemetry",
+    "clean": "rimraf dist storybook-static",
+    "design:build": "node scripts/build-designmd.mjs",
+    "design:lint": "node scripts/build-designmd.mjs --check && design.md lint DESIGN.md",
     "dev": "vite build --watch",
     "lint": "eslint .",
+    "storybook": "storybook dev -p 6007",
     "test": "vitest run",
     "test:ci": "vitest run --coverage --reporter=default --reporter=verbose",
     "test:watch": "vitest",
-    "typecheck": "tsc --noEmit",
-    "storybook": "storybook dev -p 6007",
-    "build-storybook": "storybook build",
-    "clean": "rimraf dist storybook-static"
+    "typecheck": "tsc --noEmit"
   },
   "peerDependencies": {
     "react": "^18.0.0 || ^19.0.0",
-    "react-dom": "^18.0.0 || ^19.0.0"
-  },
-  "dependencies": {
-    "class-variance-authority": "^0.7.1",
-    "clsx": "^2.1.1",
-    "tailwind-merge": "^3.4.0",
+    "react-dom": "^18.0.0 || ^19.0.0",
     "tailwindcss": "^4.1.18"
   },
-  "devDependencies": {
-    "@dhruv-m-patel/eslint-config-web": "workspace:^",
+  "dependencies": {
+    "@dhruv-m-patel/design-system": "workspace:^",
+    "@dhruv-m-patel/design-system-react": "workspace:^",
     "@radix-ui/react-accordion": "^1.2.0",
     "@radix-ui/react-aspect-ratio": "^1.1.0",
     "@radix-ui/react-avatar": "^1.1.0",
@@ -73,6 +72,17 @@
     "@radix-ui/react-toggle": "^1.1.0",
     "@radix-ui/react-toggle-group": "^1.1.0",
     "@radix-ui/react-tooltip": "^1.1.0",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "cmdk": "^1.0.0",
+    "lucide-react": "^0.564.0",
+    "react-resizable-panels": "^2.0.0",
+    "tailwind-merge": "^3.4.0"
+  },
+  "devDependencies": {
+    "@dhruv-m-patel/eslint-config-web": "workspace:^",
+    "@google/design.md": "^0.5.0",
+    "@storybook/addon-a11y": "^8",
     "@storybook/addon-essentials": "^8",
     "@storybook/addon-interactions": "^8",
     "@storybook/addon-links": "^8",
@@ -90,20 +100,24 @@
     "@types/react-dom": "^19.0.0",
     "@vitejs/plugin-react": "^4.3.4",
     "@vitest/coverage-v8": "^3.0.0",
-    "cmdk": "^1.0.0",
+    "axe-core": "^4",
     "jsdom": "^25.0.1",
-    "lucide-react": "^0.564.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "react-resizable-panels": "^2.0.0",
     "remark-gfm": "^4.0.1",
     "rimraf": "^5.0.10",
     "storybook": "^8",
     "typescript": "^5.7.3",
     "vite": "^6.0.0",
-    "vitest": "^3.0.0"
+    "vitest": "^3.0.0",
+    "vitest-axe": "^0.1.0"
   },
   "publishConfig": {
     "access": "public"
+  },
+  "peerDependenciesMeta": {
+    "tailwindcss": {
+      "optional": true
+    }
   }
 }

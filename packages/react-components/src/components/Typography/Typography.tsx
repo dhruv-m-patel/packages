@@ -1,4 +1,3 @@
-/* eslint-disable jsx-a11y/heading-has-content -- forwarded refs receive children via {...props} */
 import * as React from 'react';
 import { cn } from '@ui/lib/utils';
 
@@ -14,6 +13,7 @@ export type H1Props = React.HTMLAttributes<HTMLHeadingElement>;
 const H1 = React.forwardRef<HTMLHeadingElement, H1Props>(
   ({ className, ...props }, ref) => {
     return (
+      // eslint-disable-next-line jsx-a11y/heading-has-content -- H1 receives its children through {...props}
       <h1
         ref={ref}
         className={cn(
@@ -40,6 +40,7 @@ export type H2Props = React.HTMLAttributes<HTMLHeadingElement>;
 const H2 = React.forwardRef<HTMLHeadingElement, H2Props>(
   ({ className, ...props }, ref) => {
     return (
+      // eslint-disable-next-line jsx-a11y/heading-has-content -- H2 receives its children through {...props}
       <h2
         ref={ref}
         className={cn(
@@ -66,6 +67,7 @@ export type H3Props = React.HTMLAttributes<HTMLHeadingElement>;
 const H3 = React.forwardRef<HTMLHeadingElement, H3Props>(
   ({ className, ...props }, ref) => {
     return (
+      // eslint-disable-next-line jsx-a11y/heading-has-content -- H3 receives its children through {...props}
       <h3
         ref={ref}
         className={cn(
@@ -92,6 +94,7 @@ export type H4Props = React.HTMLAttributes<HTMLHeadingElement>;
 const H4 = React.forwardRef<HTMLHeadingElement, H4Props>(
   ({ className, ...props }, ref) => {
     return (
+      // eslint-disable-next-line jsx-a11y/heading-has-content -- H4 receives its children through {...props}
       <h4
         ref={ref}
         className={cn(

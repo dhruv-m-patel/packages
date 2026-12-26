@@ -5,6 +5,9 @@ const meta = {
   title: 'Feedback/Progress',
   component: Progress,
   tags: ['autodocs'],
+  args: {
+    'aria-label': 'Upload progress',
+  },
   argTypes: {
     value: {
       control: { type: 'range', min: 0, max: 100, step: 1 },

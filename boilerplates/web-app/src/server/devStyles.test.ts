@@ -44,7 +44,11 @@ describe('development stylesheet', () => {
 
     // Tokens come from the library's own sheet and survive even when the
     // Tailwind plugin is missing, so asserting on them alone proves nothing.
-    expect(res.text).toContain('--color-background');
+    // The role tier declares `--background`; `--color-background` is mapped
+    // from it through `@theme inline`, which by design emits no variable of its
+    // own, so asserting on the `--color-` spelling would test Tailwind's
+    // internals rather than the sheet loading.
+    expect(res.text).toContain('--background');
 
     // Utilities only exist if @tailwindcss/vite actually ran.
     for (const utility of ['bg-background', 'text-2xl', 'sticky']) {

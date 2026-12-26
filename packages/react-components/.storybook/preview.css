@@ -1,0 +1,5 @@
+/* Storybook stands in for the consuming application, so it owns the Tailwind
+ * entry point exactly as an app does — the library's own stylesheet no longer
+ * ships that line. */
+@import 'tailwindcss';
+@import '../src/styles/theme.css';

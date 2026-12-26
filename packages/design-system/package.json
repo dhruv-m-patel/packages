@@ -1,0 +1,84 @@
+{
+  "name": "@dhruv-m-patel/design-system",
+  "version": "0.1.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/dhruv-m-patel/packages.git",
+    "directory": "packages/design-system"
+  },
+  "description": "Framework-agnostic design token system with a generated OKLCH palette, light/dark roles and WCAG gates",
+  "keywords": [
+    "design-system",
+    "design-tokens",
+    "oklch",
+    "theming",
+    "accessibility"
+  ],
+  "type": "module",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./node": {
+      "import": "./dist/node.js",
+      "types": "./dist/node.d.ts"
+    },
+    "./css/base.css": "./dist/css/base.css",
+    "./css/semantic.css": "./dist/css/semantic.css",
+    "./css/preflight.css": "./dist/css/preflight.css",
+    "./css/theme.css": "./dist/css/theme.css",
+    "./tokens.json": "./dist/tokens.json"
+  },
+  "bin": {
+    "ds": "./dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "DESIGN.md"
+  ],
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">= 22"
+  },
+  "scripts": {
+    "build": "vite build && tsc -p tsconfig.build.json && node dist/cli.js build",
+    "dev": "vite build --watch",
+    "clean": "rimraf dist",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.stories.json",
+    "test": "vitest run",
+    "test:ci": "vitest run --coverage --reporter=default --reporter=verbose",
+    "test:watch": "vitest",
+    "design:lint": "node dist/cli.js lint && node dist/cli.js diff && design.md lint DESIGN.md",
+    "storybook": "storybook dev -p 6008",
+    "build-storybook": "storybook build --disable-telemetry"
+  },
+  "dependencies": {
+    "culori": "^4.0.2"
+  },
+  "devDependencies": {
+    "@dhruv-m-patel/eslint-config-core": "workspace:^",
+    "@google/design.md": "^0.5.0",
+    "@storybook/addon-a11y": "^8",
+    "@storybook/html-vite": "^8",
+    "@types/culori": "^4.0.1",
+    "@types/node": "^22.13.0",
+    "@vitest/coverage-v8": "^3.0.0",
+    "rimraf": "^5.0.10",
+    "storybook": "^8",
+    "tailwindcss": "^4.1.18",
+    "typescript": "^5.7.3",
+    "vite": "^6.0.0",
+    "vitest": "^3.0.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

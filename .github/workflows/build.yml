@@ -28,3 +28,6 @@ jobs:
 
       - name: Run tests
         run: yarn ci:test
+
+      - name: Lint design tokens and DESIGN.md
+        run: yarn design:lint

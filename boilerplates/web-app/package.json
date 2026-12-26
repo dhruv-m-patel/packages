@@ -27,7 +27,9 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:ci": "vitest run --coverage --reporter=default --reporter=verbose",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "design:build": "node scripts/build-brands.mjs",
+    "design:lint": "node scripts/build-brands.mjs --check"
   },
   "dependencies": {
     "@dhruv-m-patel/express-app": "workspace:^",
@@ -39,6 +41,7 @@
     "react-dom": "^19.0.0"
   },
   "devDependencies": {
+    "@dhruv-m-patel/design-system": "workspace:^",
     "@dhruv-m-patel/eslint-config-core": "workspace:^",
     "@dhruv-m-patel/eslint-config-web": "workspace:^",
     "@tailwindcss/vite": "^4.0.0",

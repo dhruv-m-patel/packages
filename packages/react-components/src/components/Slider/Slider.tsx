@@ -9,7 +9,7 @@ import { cn } from '@ui/lib/utils';
  *
  * @example
  * ```tsx
- * <Slider defaultValue={[50]} max={100} step={1} />
+ * <Slider defaultValue={[50]} max={100} step={1} aria-label="Volume" />
  * ```
  */
 export interface SliderProps extends React.ComponentPropsWithoutRef<
@@ -21,32 +21,40 @@ export interface SliderProps extends React.ComponentPropsWithoutRef<
 const Slider = React.forwardRef<
   React.ElementRef<typeof SliderPrimitive.Root>,
   SliderProps
->(({ className, defaultValue, value, ...props }, ref) => {
-  const thumbCount = (value ?? defaultValue ?? [0]).length;
+>(
+  (
+    { className, defaultValue, value, 'aria-label': ariaLabel, ...props },
+    ref
+  ) => {
+    const thumbCount = (value ?? defaultValue ?? [0]).length;
 
-  return (
-    <SliderPrimitive.Root
-      ref={ref}
-      className={cn(
-        'relative flex w-full touch-none select-none items-center',
-        className
-      )}
-      defaultValue={defaultValue}
-      value={value}
-      {...props}
-    >
-      <SliderPrimitive.Track className="relative h-2 w-full grow overflow-hidden rounded-full bg-muted">
-        <SliderPrimitive.Range className="absolute h-full bg-primary" />
-      </SliderPrimitive.Track>
-      {Array.from({ length: thumbCount }, (_, i) => (
-        <SliderPrimitive.Thumb
-          key={i}
-          className="block h-5 w-5 rounded-full border-2 border-primary bg-background ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50"
-        />
-      ))}
-    </SliderPrimitive.Root>
-  );
-});
+    return (
+      <SliderPrimitive.Root
+        ref={ref}
+        className={cn(
+          'relative flex w-full touch-none select-none items-center',
+          className
+        )}
+        defaultValue={defaultValue}
+        value={value}
+        {...props}
+      >
+        <SliderPrimitive.Track className="relative h-2 w-full grow overflow-hidden rounded-full bg-muted">
+          <SliderPrimitive.Range className="absolute h-full bg-primary" />
+        </SliderPrimitive.Track>
+        {Array.from({ length: thumbCount }, (_, i) => (
+          <SliderPrimitive.Thumb
+            key={i}
+            aria-label={
+              ariaLabel && thumbCount > 1 ? `${ariaLabel} ${i + 1}` : ariaLabel
+            }
+            className="block h-5 w-5 rounded-full border-2 border-primary bg-background ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50"
+          />
+        ))}
+      </SliderPrimitive.Root>
+    );
+  }
+);
 
 Slider.displayName = SliderPrimitive.Root.displayName;
 

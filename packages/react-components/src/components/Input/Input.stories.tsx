@@ -61,6 +61,7 @@ export const WithValue: Story = {
   args: {
     value: 'Hello World',
     type: 'text',
+    'aria-label': 'Greeting',
   },
 };
 
@@ -83,5 +84,6 @@ export const Disabled: Story = {
 export const File: Story = {
   args: {
     type: 'file',
+    'aria-label': 'Attachment',
   },
 };

@@ -1,8 +1,9 @@
 import type { Preview } from '@storybook/react';
-import '../src/styles/theme.css';
+import './preview.css';
 
 const preview: Preview = {
   parameters: {
+    a11y: { test: 'error' },
     options: {
       storySort: {
         order: [

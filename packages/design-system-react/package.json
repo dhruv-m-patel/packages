@@ -1,0 +1,74 @@
+{
+  "name": "@dhruv-m-patel/design-system-react",
+  "version": "0.1.0",
+  "description": "React bindings for @dhruv-m-patel/design-system: attribute-based theming with scoped overrides",
+  "license": "MIT",
+  "author": "Dhruv Patel",
+  "type": "module",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./styles": "./dist/styles/theme.css"
+  },
+  "files": [
+    "dist",
+    "DESIGN.md"
+  ],
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "vite build && tsc -p tsconfig.build.json && node scripts/build-styles.mjs && node scripts/build-designmd.mjs",
+    "build-storybook": "storybook build --disable-telemetry",
+    "clean": "rimraf dist storybook-static",
+    "design:build": "node scripts/build-designmd.mjs",
+    "design:lint": "node scripts/build-designmd.mjs --check && design.md lint DESIGN.md",
+    "dev": "vite build --watch",
+    "lint": "eslint .",
+    "storybook": "storybook dev -p 6009",
+    "test": "vitest run",
+    "test:ci": "vitest run --coverage --reporter=default --reporter=verbose",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@dhruv-m-patel/design-system": "workspace:^"
+  },
+  "peerDependencies": {
+    "react": "^18.0.0 || ^19.0.0",
+    "react-dom": "^18.0.0 || ^19.0.0"
+  },
+  "devDependencies": {
+    "@dhruv-m-patel/eslint-config-web": "workspace:^",
+    "@google/design.md": "^0.5.0",
+    "@storybook/addon-a11y": "^8",
+    "@storybook/react": "^8",
+    "@storybook/react-vite": "^8",
+    "@testing-library/jest-dom": "^6.6.3",
+    "@testing-library/react": "^16.1.0",
+    "@testing-library/user-event": "^14.6.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "@vitest/coverage-v8": "^3.0.0",
+    "jsdom": "^25.0.1",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "rimraf": "^5.0.10",
+    "storybook": "^8",
+    "typescript": "^5.7.3",
+    "vite": "^6.0.0",
+    "vitest": "^3.0.0"
+  }
+}

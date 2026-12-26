@@ -1,4 +1,3 @@
-/* eslint-disable jsx-a11y/anchor-has-content -- PaginationLink forwards children via {...props} */
 import * as React from 'react';
 import { ChevronLeft, ChevronRight, MoreHorizontal } from 'lucide-react';
 import { cn } from '@ui/lib/utils';
@@ -118,6 +117,7 @@ PaginationItem.displayName = 'PaginationItem';
 
 const PaginationLink = React.forwardRef<HTMLAnchorElement, PaginationLinkProps>(
   ({ className, isActive, ...props }, ref) => (
+    // eslint-disable-next-line jsx-a11y/anchor-has-content -- PaginationLink receives its children through {...props}
     <a
       ref={ref}
       aria-current={isActive ? 'page' : undefined}

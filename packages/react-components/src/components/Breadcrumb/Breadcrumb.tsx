@@ -1,4 +1,3 @@
-/* eslint-disable jsx-a11y/anchor-has-content -- BreadcrumbLink forwards children via {...props} */
 import * as React from 'react';
 import { ChevronRight, MoreHorizontal } from 'lucide-react';
 import { cn } from '@ui/lib/utils';
@@ -114,6 +113,7 @@ BreadcrumbItem.displayName = 'BreadcrumbItem';
 
 const BreadcrumbLink = React.forwardRef<HTMLAnchorElement, BreadcrumbLinkProps>(
   ({ className, ...props }, ref) => (
+    // eslint-disable-next-line jsx-a11y/anchor-has-content -- BreadcrumbLink receives its children through {...props}
     <a
       ref={ref}
       className={cn('transition-colors hover:text-foreground', className)}

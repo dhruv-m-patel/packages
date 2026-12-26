@@ -10,8 +10,7 @@ const toastVariants = cva(
         default: 'border bg-background text-foreground',
         destructive:
           'destructive group border-destructive bg-destructive text-destructive-foreground',
-        success:
-          'border-green-500 bg-green-50 text-green-900 dark:bg-green-950 dark:text-green-100',
+        success: 'border-success bg-success text-success-foreground',
       },
     },
     defaultVariants: {
@@ -143,6 +142,7 @@ const ToastClose = React.forwardRef<HTMLButtonElement, ToastCloseProps>(
         <line x1="18" y1="6" x2="6" y2="18" />
         <line x1="6" y1="6" x2="18" y2="18" />
       </svg>
+      <span className="sr-only">Close</span>
     </button>
   )
 );
