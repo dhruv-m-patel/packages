@@ -8,6 +8,7 @@ import {
   useTheme,
 } from '@dhruv-m-patel/react-components';
 import { useOnline } from '@dhruv-m-patel/react-hooks';
+import { BrandSwitcher } from '../BrandSwitcher';
 
 const NAV = [
   { href: '#packages', label: 'Packages' },
@@ -83,6 +84,7 @@ export default function SiteHeader() {
             <OnlineBadge />
           </ClientOnly>
           <Separator orientation="vertical" className="hidden h-5 sm:block" />
+          <BrandSwitcher />
           <ThemeToggle />
         </div>
       </div>
