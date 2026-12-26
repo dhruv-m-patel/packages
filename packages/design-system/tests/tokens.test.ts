@@ -19,6 +19,8 @@ import {
 import { contrastRatio } from '../src/generate/contrast';
 import { inGamut } from 'culori';
 import { isOklchColor } from '../src/types';
+import { emitSemanticCss } from '../src/emit/css';
+import { emitTailwindCss } from '../src/emit/tailwind';
 
 const inSrgb = inGamut('rgb');
 
@@ -274,6 +276,59 @@ describe('defaultTokenSet — regenerated through the gates', () => {
           inSrgb(generated.roles[mode][role]),
           `${mode}.${role} = ${generated.roles[mode][role]}`
         ).toBe(true);
+      }
+    }
+  });
+});
+
+describe('sizing tokens', () => {
+  const set = defaultTokenSet();
+
+  const dimensionTokens = Object.entries(set.dimensions).flatMap(
+    ([group, values]) =>
+      Object.entries(values as Record<string, string>).map(([name, value]) => ({
+        group,
+        token: `${group}-${name}`,
+        value,
+      }))
+  );
+
+  const declaredValue = (css: string, token: string) =>
+    new RegExp(`--${token}:\\s*([^;]+);`).exec(css)?.[1].trim();
+
+  const emitters: Array<[string, string]> = [
+    ['semantic.css', emitSemanticCss(set)],
+    ['theme.css', emitTailwindCss(set)],
+  ];
+
+  it('declares every radius in rem', () => {
+    for (const [label, css] of emitters) {
+      for (const name of Object.keys(set.dimensions.radius)) {
+        expect(
+          declaredValue(css, `radius-${name}`),
+          `${label} --radius-${name}`
+        ).toMatch(/^\d*\.?\d+rem$/);
+      }
+    }
+  });
+
+  it('declares no px length outside a hairline shadow', () => {
+    // A px length ignores the root font size, so browser zoom and an enlarged
+    // default font leave it behind while everything in rem grows around it.
+    // Shadows are the one exception: they carry no layout, and a hairline edge
+    // has to land on whole device pixels to read as an edge rather than a smear.
+    for (const [label, css] of emitters) {
+      for (const { group, token } of dimensionTokens) {
+        const value = declaredValue(css, token);
+        expect(value, `${label} --${token}`).toBeDefined();
+        if (!/\dpx/.test(value as string)) continue;
+        expect(group, `${label} --${token}: ${value}`).toBe('shadow');
+        for (const [, length] of (value as string).matchAll(/(\d*\.?\d+)px/g)) {
+          expect(
+            Number(length),
+            `${label} --${token}: ${value}`
+          ).toBeLessThanOrEqual(2);
+        }
       }
     }
   });
