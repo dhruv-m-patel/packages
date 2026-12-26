@@ -7,12 +7,15 @@ import {
   emitSemanticCss,
 } from '@dhruv-m-patel/design-system';
 const require = createRequire(import.meta.url);
-const { name } = require('../package.json');
+const { name, description } = require('../package.json');
 // One source for the brand list: this generator and the client component that
 // switches between them both read it, so a brand cannot exist in the UI
 // without a palette and a document, or the reverse.
 const { brands } = require('../brands.json');
 const root = path.join(import.meta.dirname, '..');
+
+/** package.json descriptions carry no full stop; this document needs two sentences. */
+const sentence = (text) => (/[.!?]$/.test(text) ? text : `${text}.`);
 
 /**
  * Generates one scoped token block and one DESIGN.md per brand.
@@ -43,13 +46,67 @@ function generate() {
     return blocks;
   });
 
-  const docs = brands.map((entry) => ({
-    file: path.join(root, 'docs', 'design', `${entry.id}.md`),
-    contents: emitDesignMd(defineTheme({ brand: entry.brand }), {
-      name: `${name} — ${entry.label}`,
-      description: entry.description,
-    }),
-  }));
+  // Sections an application leaves out, in an application's own words. The
+  // emitter's defaults explain what "the package" ships, which reads as
+  // nonsense in an app's document.
+  const omitted = [
+    {
+      section: 'typography',
+      reason:
+        'This app uses the one font family the design system ships and sets its own sizes with Tailwind.',
+    },
+    {
+      section: 'spacing',
+      reason: "Spacing comes from Tailwind's own scale, not from app tokens.",
+    },
+    {
+      section: 'components',
+      reason:
+        'Components come from @dhruv-m-patel/react-components and carry no app-level token tier.',
+    },
+  ];
+
+  const [entryBrand, ...otherBrands] = brands;
+
+  // The entry document describes the palette :root serves — the default brand —
+  // and points at the others. Generating a separate document for the default
+  // brand too would be the same palette written twice.
+  const docs = [
+    {
+      file: path.join(root, 'DESIGN.md'),
+      contents: emitDesignMd(defineTheme({ brand: entryBrand.brand }), {
+        name,
+        description: `${sentence(description)} Ships ${brands.length} brand palettes, switchable at runtime; this document describes the default.`,
+        omitted,
+        related: otherBrands.map((entry) => ({
+          label: `${entry.label} — ${entry.description}`,
+          path: `docs/design/${entry.id}.md`,
+        })),
+      }),
+    },
+    ...otherBrands.map((entry) => ({
+      file: path.join(root, 'docs', 'design', `${entry.id}.md`),
+      contents: emitDesignMd(defineTheme({ brand: entry.brand }), {
+        name: `${name} — ${entry.label}`,
+        description: entry.description,
+        omitted,
+        related: [
+          {
+            label: 'Default — the palette :root serves',
+            path: '../../DESIGN.md',
+          },
+          ...brands
+            .filter(
+              (other) => other.id !== entry.id && other.id !== entryBrand.id
+            )
+            .map((other) => ({
+              label: `${other.label} — ${other.description}`,
+              path: `./${other.id}.md`,
+            })),
+        ],
+      }),
+    })),
+  ];
 
   return [
     {

@@ -28,8 +28,8 @@
     "test": "vitest run",
     "test:ci": "vitest run --coverage --reporter=default --reporter=verbose",
     "test:watch": "vitest",
-    "design:build": "node scripts/build-designmd.mjs && node scripts/build-brands.mjs",
-    "design:lint": "node scripts/build-designmd.mjs --check && node scripts/build-brands.mjs --check"
+    "design:build": "node scripts/build-brands.mjs",
+    "design:lint": "node scripts/build-brands.mjs --check"
   },
   "dependencies": {
     "@dhruv-m-patel/express-app": "workspace:^",

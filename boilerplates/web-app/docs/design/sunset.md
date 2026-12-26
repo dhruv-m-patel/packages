@@ -4,11 +4,11 @@ name: 'web-app — Sunset'
 description: 'A warm, orange-leaning brand hue.'
 omitted:
   - section: typography
-    reason: 'The package ships one font family and no type scale; applications own their scale.'
+    reason: 'This app uses the one font family the design system ships and sets its own sizes with Tailwind.'
   - section: spacing
-    reason: 'Spacing is left to the consuming framework; this package owns colour, shape and motion.'
+    reason: "Spacing comes from Tailwind's own scale, not from app tokens."
   - section: components
-    reason: 'No component token tier — at ~41 components the tier costs more than it returns.'
+    reason: 'Components come from @dhruv-m-patel/react-components and carry no app-level token tier.'
 ---
 
 # web-app — Sunset
@@ -16,6 +16,12 @@ omitted:
 ## Overview
 
 A warm, orange-leaning brand hue.
+
+This system ships more than one palette. Each has its own document, generated
+from its own token set:
+
+- [Default — the palette :root serves](../../DESIGN.md)
+- [Ocean — A cooler, cyan-leaning brand hue.](./ocean.md)
 
 Every colour is authored in OKLCH and stays there: values are never round-tripped
 through sRGB hex, because parts of this palette sit outside the sRGB gamut and a

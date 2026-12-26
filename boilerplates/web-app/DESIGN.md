@@ -1,21 +1,27 @@
 ---
 version: alpha
 name: 'web-app'
-description: 'A boilerplate single-page SSR web app wiring together every @dhruv-m-patel package in this monorepo'
+description: 'A boilerplate single-page SSR web app wiring together every @dhruv-m-patel package in this monorepo. Ships 3 brand palettes, switchable at runtime; this document describes the default.'
 omitted:
   - section: typography
-    reason: 'The package ships one font family and no type scale; applications own their scale.'
+    reason: 'This app uses the one font family the design system ships and sets its own sizes with Tailwind.'
   - section: spacing
-    reason: 'Spacing is left to the consuming framework; this package owns colour, shape and motion.'
+    reason: "Spacing comes from Tailwind's own scale, not from app tokens."
   - section: components
-    reason: 'No component token tier — at ~41 components the tier costs more than it returns.'
+    reason: 'Components come from @dhruv-m-patel/react-components and carry no app-level token tier.'
 ---
 
 # web-app
 
 ## Overview
 
-A boilerplate single-page SSR web app wiring together every @dhruv-m-patel package in this monorepo
+A boilerplate single-page SSR web app wiring together every @dhruv-m-patel package in this monorepo. Ships 3 brand palettes, switchable at runtime; this document describes the default.
+
+This system ships more than one palette. Each has its own document, generated
+from its own token set:
+
+- [Ocean — A cooler, cyan-leaning brand hue.](docs/design/ocean.md)
+- [Sunset — A warm, orange-leaning brand hue.](docs/design/sunset.md)
 
 Every colour is authored in OKLCH and stays there: values are never round-tripped
 through sRGB hex, because parts of this palette sit outside the sRGB gamut and a

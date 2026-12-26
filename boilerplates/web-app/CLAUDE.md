@@ -286,6 +286,43 @@ Storybook is deliberately **absent**. The story files are plain CSF-shaped
 modules, so a catalogue tool can be introduced later as config, without
 rewriting a single file. Do not add Storybook to make stories "real".
 
+### Brand palettes and the design documents
+
+`brands.json` is the single source. `yarn design:build` reads it and writes four
+files; `yarn design:lint` regenerates them in memory and exits 1 on any
+difference, so none of them can be edited by hand and survive.
+
+| Generated file                 | What it is                                                                                                         |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------ |
+| `src/client/styles/brands.css` | One token scope per brand, `:root[data-brand='<id>']`, plus an unscoped `:root` default and the global blocks once |
+| `DESIGN.md`                    | The entry document: the palette `:root` serves, linking to the others                                              |
+| `docs/design/ocean.md`         | The Ocean palette                                                                                                  |
+| `docs/design/sunset.md`        | The Sunset palette                                                                                                 |
+
+**One document per token set.** Each brand is a separate `TokenSet`, so each gets
+its own contrast-gated palette and its own document. The entry document is the
+default brand's; the others are linked from it through the emitter's `related`
+option, because the design.md format has no cross-reference of its own. Do not
+generate a separate document for the default brand as well — that writes the
+same palette twice and the two copies drift.
+
+Pass the app's own `omitted` reasons. The emitter's defaults explain what "the
+package" ships and no component token tier exists, which is true of the design
+system and nonsense in an application's document.
+
+Adding a brand is one entry in `brands.json` and `yarn design:build`. Nothing
+else: the switcher reads the same file, so the UI and the palettes cannot
+disagree about which brands exist.
+
+The switcher writes `data-brand` on `document.documentElement`, not on a wrapper,
+so anything portalled out of the tree — a dialog, a toast — is covered too. The
+server emits no attribute, which means the first paint is the unscoped default
+and a stored choice is applied on hydration. Light and dark do not flash because
+all three mode states live in the stylesheet; brand does, because the server
+cannot know the choice without a cookie.
+
+---
+
 `@dhruv-m-patel/design-system` is a **devDependency, and only that.** The app
 gets its tokens at runtime through `@dhruv-m-patel/react-components/styles`,
 which already carries them; the core is here solely so `yarn design:build` can
