@@ -4,84 +4,96 @@ import { Meta } from '@storybook/blocks';
 
 # Theming Guide
 
-The component library uses an OKLCH-based color token system with CSS custom properties for seamless light/dark mode switching.
+The component library is styled entirely from CSS custom properties in the OKLCH color space. Mode switching happens through a `data-theme` attribute on the document element, and every component reads the same 23 semantic roles.
+
+## What You Need to Install
+
+A consuming app installs `@dhruv-m-patel/react-components` and imports its stylesheet. That's all:
+
+```tsx
+import '@dhruv-m-patel/react-components/styles';
+```
+
+The token tiers live in `@dhruv-m-patel/design-system`, and the React theming bindings in `@dhruv-m-patel/design-system-react`. Both arrive as transitive dependencies, and `ThemeProvider`, `ThemeScope`, `useTheme` and `defineTheme` are re-exported from the library barrel so an app never names those packages in its imports.
+
+Install `@dhruv-m-patel/design-system` directly only if you want to generate your own palette or a `DESIGN.md` at build time. It belongs in `devDependencies` in that case. See [Generating a Palette](#generating-a-palette) below.
 
 ## Theme Architecture
 
 ```
-ThemeProvider (React context)
-  └── CSS Custom Properties (--color-*)
-       └── Tailwind CSS v4 @theme {} blocks
-            └── Utility classes (bg-primary, text-muted-foreground, etc.)
+@dhruv-m-patel/react-components/styles
+  └── base.css       primitive ramps (--grey-500, --violet-500, …)
+       └── semantic.css   role tokens in three mode states, unlayered
+            └── theme.css      Tailwind v4 adapter (@theme inline)
+                 └── Utility classes (bg-primary, text-muted-foreground, …)
 ```
 
-## Default Theme Tokens
+`preflight.css` ships element defaults in `@layer ds-base`, so an app overrides them without reaching for `!important`.
 
-Colors are defined in `src/styles/theme.css` using the OKLCH color space for perceptually uniform color manipulation:
+## Role Tokens
 
-### Light Mode
+Roles are declared in `semantic.css` as unprefixed custom properties. There is no `--color-` prefix on the declared token:
 
-| Token         | CSS Variable          | Role                   |
-| ------------- | --------------------- | ---------------------- |
-| `background`  | `--color-background`  | Page background        |
-| `foreground`  | `--color-foreground`  | Default text color     |
-| `primary`     | `--color-primary`     | Primary actions/links  |
-| `secondary`   | `--color-secondary`   | Secondary actions      |
-| `muted`       | `--color-muted`       | Muted backgrounds      |
-| `accent`      | `--color-accent`      | Hover/focus highlights |
-| `destructive` | `--color-destructive` | Error/danger actions   |
-| `success`     | `--color-success`     | Success states         |
-| `warning`     | `--color-warning`     | Warning states         |
-| `border`      | `--color-border`      | Default borders        |
-| `input`       | `--color-input`       | Input field borders    |
-| `ring`        | `--color-ring`        | Focus ring color       |
+| Role          | CSS Variable    | Job                    |
+| ------------- | --------------- | ---------------------- |
+| `background`  | `--background`  | Page background        |
+| `foreground`  | `--foreground`  | Default text color     |
+| `card`        | `--card`        | Card surfaces          |
+| `popover`     | `--popover`     | Overlay surfaces       |
+| `primary`     | `--primary`     | Primary actions/links  |
+| `secondary`   | `--secondary`   | Secondary actions      |
+| `muted`       | `--muted`       | Muted backgrounds      |
+| `accent`      | `--accent`      | Hover/focus highlights |
+| `destructive` | `--destructive` | Error/danger actions   |
+| `success`     | `--success`     | Success states         |
+| `warning`     | `--warning`     | Warning states         |
+| `border`      | `--border`      | Default borders        |
+| `input`       | `--input`       | Input field borders    |
+| `ring`        | `--ring`        | Focus ring color       |
 
-Each semantic token has a `-foreground` variant for text rendered on that background (e.g., `primary-foreground` is the text color used on `primary` backgrounds).
+Every surface role has a `-foreground` pair for text rendered on it, so `--primary-foreground` is the text color used on a `primary` background. Those pairs are what the contrast gates check.
 
-### Dark Mode
+The Tailwind bridge maps the roles with `@theme inline`:
 
-Dark mode colors are defined in a `.dark` CSS selector. The `ThemeProvider` toggles the `.dark` class on `document.documentElement`, causing all tokens to switch automatically. No `dark:` prefix is needed in component styles.
-
-## Using createTheme()
-
-Override specific color tokens by passing a partial palette to `ThemeProvider`:
-
-```tsx
-import { ThemeProvider } from '@dhruv-m-patel/react-components';
-
-<ThemeProvider
-  defaultTheme="system"
-  overrides={{
-    primary: 'oklch(0.6 0.2 280)', // Purple primary
-    'primary-foreground': 'oklch(0.98 0 0)', // White text on primary
-    destructive: 'oklch(0.5 0.25 30)', // Custom red
-  }}
->
-  <App />
-</ThemeProvider>;
+```css
+@theme inline {
+  --color-primary: var(--primary);
+}
 ```
 
-The `overrides` prop accepts any subset of the `ColorPalette` interface. Values are applied as inline CSS variables, overriding the defaults from `theme.css`.
+`inline` means `--color-primary` never reaches the output: `.bg-primary` compiles straight to `var(--primary)`. Setting `--color-primary` yourself therefore does nothing. Set `--primary`.
 
-### Programmatic Theme Creation
+Dimensions (`--radius-*`, `--shadow-sm`, `--font-sans`, `--duration-*`, `--ease-*`) are plain `@theme` literals rather than `inline`, because Tailwind's namespace entry and the token share a name.
 
-For more control, use `createTheme()` directly:
+## Mode Switching
 
-```tsx
-import { createTheme } from '@dhruv-m-patel/react-components';
+`semantic.css` declares the roles in three states, in this order:
 
-const brandTheme = createTheme({
-  primary: 'oklch(0.55 0.15 250)',
-  secondary: 'oklch(0.7 0.1 200)',
-});
+```css
+:root {
+  /* light — the unconditional default */
+}
 
-// Returns: { '--color-primary': 'oklch(0.55 0.15 250)', '--color-secondary': 'oklch(0.7 0.1 200)' }
-// Apply as inline styles or merge into your CSS
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    /* dark, unless the page pinned light */
+  }
+}
+
+:root[data-theme='dark'] {
+  /* dark pinned explicitly, wins last */
+}
 ```
 
-## Theme Modes
+Three states instead of two is what removes the need for a render-blocking script. The correct mode is already in the stylesheet, so the first paint is right whether the user's OS asks for dark, the page pinned a mode, or neither.
 
-The `ThemeProvider` supports three modes:
+Mode is an attribute, not a class. `ThemeProvider` writes `data-theme` on `document.documentElement`; in `system` mode it removes the attribute rather than setting one, handing the decision back to the media query. There is no `.dark` class and no `dark:` prefix in component styles. The `dark` variant exists for app code that needs it:
+
+```css
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+```
+
+### Theme Modes
 
 | Mode     | Behavior                               |
 | -------- | -------------------------------------- |
@@ -97,69 +109,189 @@ import { useTheme } from '@dhruv-m-patel/react-components';
 function MyComponent() {
   const { theme, resolvedTheme, setTheme, toggleTheme } = useTheme();
 
-  // theme: 'light' | 'dark' | 'system' (user's selection)
-  // resolvedTheme: 'light' | 'dark' (actual applied theme)
+  // theme: 'light' | 'dark' | 'system' (the requested mode)
+  // resolvedTheme: 'light' | 'dark' (the mode in effect)
   // setTheme: (mode) => void
   // toggleTheme: () => void (toggles between light/dark)
 }
 ```
 
+`useTheme` throws if it is called outside a `ThemeProvider`.
+
 ### Persistence
 
-Theme preference is persisted to `localStorage` under the key `ui-theme`. On mount, the provider reads from localStorage; if no stored preference exists, it falls back to `defaultTheme`.
+`ThemeProvider` writes the preference to `localStorage` under `ui-theme`, configurable with the `storageKey` prop. On mount it reads that key; with nothing stored it falls back to `defaultTheme`. A blocked or unavailable `localStorage` (private mode, blocked cookies) is caught and ignored rather than thrown.
+
+### ThemeProvider Renders No DOM Node
+
+`ThemeProvider` renders a context provider and nothing else. An earlier version wrapped children in a `<div>` carrying custom properties inline, which meant anything portalled — every Radix overlay, so every `Dialog`, `Popover`, `Tooltip` and `Toast` — mounted outside that `div` and fell back to the unoverridden palette. Values go on `documentElement` now, which portalled content inherits from.
+
+## Generating a Palette
+
+`defineTheme` is the supported way to build a palette. It takes a brand color, a parsed token file, or both, and returns a `TokenSet` with light and dark roles resolved. File values win over generated ones role by role, so one brand color can supply the whole palette while a few roles stay hand-pinned.
+
+The contrast gates run on the result, overrides included: text pairs at 4.5:1, non-text pairs at 3:1. A hand-pinned role that breaks a pair throws, because that is the defect the package exists to catch.
+
+```tsx
+import { defineTheme } from '@dhruv-m-patel/react-components';
+
+const set = defineTheme({
+  brand: 'oklch(0.55 0.15 250)',
+  grey: 250,
+  radius: '0.5rem',
+});
+```
+
+### Build Time Is the Preferred Path
+
+Call `defineTheme` once in a build script and emit the CSS. The emitters are not re-exported from the component library, so this is the case that needs a direct `@dhruv-m-patel/design-system` devDependency:
+
+```js
+// scripts/build-theme.mjs
+import { writeFileSync } from 'node:fs';
+import { defineTheme, emitSemanticCss } from '@dhruv-m-patel/design-system';
+
+const set = defineTheme({ brand: 'oklch(0.55 0.15 250)' });
+writeFileSync('src/styles/brand.css', emitSemanticCss(set));
+```
+
+Import the result after the library stylesheet. The generated block carries all three mode states, so a custom palette switches modes the same way the default does.
+
+With a token file on disk, read it through the Node-only entry. `defineTheme` itself refuses a path, because reading one needs `node:fs` and the main entry has to stay importable in a browser:
+
+```js
+import { defineThemeFromFile } from '@dhruv-m-patel/design-system/node';
+
+const set = defineThemeFromFile('tokens.json', {
+  brand: 'oklch(0.55 0.15 250)',
+});
+```
+
+### Several Token Sets on One Page
+
+`emitSemanticCss` takes an optional `selector`, so more than one palette can live in a single stylesheet and the page picks one with an attribute:
+
+```js
+emitSemanticCss(ocean, {
+  selector: ":root[data-brand='ocean']",
+  globals: false,
+});
+emitSemanticCss(sunset, {
+  selector: ":root[data-brand='sunset']",
+  globals: false,
+});
+```
+
+The three mode states compose onto whatever selector is passed, so each scope keeps its own light, dark and system-preference behavior rather than inheriting one global mode. An attribute selector also outranks the plain `:root` block on specificity, so a scoped set wins wherever both apply, in any concatenation order. Pass `globals: false` on the extra scopes: the reduced-motion and forced-colors blocks are global and identical for every token set, so repeating them per brand only adds bytes.
+
+### Scoping a Subtree with ThemeScope
+
+`ThemeScope` themes one subtree independently of the document. It takes a `mode` and optional role `overrides`, writes the resolved roles as inline custom properties on its own element, and defaults to rendering a `div`:
+
+```tsx
+import { ThemeScope } from '@dhruv-m-patel/react-components';
+
+<ThemeScope mode="dark" overrides={{ primary: 'oklch(0.6 0.2 280)' }}>
+  <Button>Dark, purple primary</Button>
+</ThemeScope>;
+```
+
+The roles are re-declared on the scope element itself, not only on its descendants. `semantic.css` scopes its mode blocks to `:root`, which no element below `<html>` can match, so re-declaring them is what themes the boundary element and not only its children.
+
+Content rendered through a portal escapes the scope, because a portal moves the node out from under the element. Theme the document instead when overlays have to follow.
+
+### The `overrides` Prop Is Deprecated
+
+`ThemeProvider` still accepts `overrides`, kept as an alias so existing consumers need no major bump:
+
+```tsx
+<ThemeProvider
+  defaultTheme="system"
+  overrides={{ primary: 'oklch(0.6 0.2 280)' }}
+>
+  <App />
+</ThemeProvider>
+```
+
+Prefer `defineTheme` at build time, or `ThemeScope` for a subtree. Runtime overrides re-run the contrast gates on every render, and they arrive as inline properties after the stylesheet, so the first paint uses the generated palette before they land.
+
+Only the mode currently on screen is overridden, and a role whose value fails that mode's floor falls back to the generated default rather than throwing. A value can be valid in one mode and not the other, and a theme toggle must not crash the host app mid-session. Refused roles are named once in a development-only `console.warn`. An invalid _value_ is a different matter and is rethrown: `'#7c3aed'` where an `oklch()` string belongs is a mistake to fix, not a tradeoff to absorb.
 
 ## OKLCH Color System
 
-OKLCH (Oklab Lightness, Chroma, Hue) provides perceptually uniform color manipulation:
+OKLCH (Oklab Lightness, Chroma, Hue) gives perceptually uniform color manipulation:
 
 ```
 oklch(L C H)
   L = Lightness (0 = black, 1 = white)
-  C = Chroma (0 = gray, higher = more colorful)
+  C = Chroma (0 = grey, higher = more colorful)
   H = Hue angle (0-360 degrees)
 ```
 
-Benefits over HSL:
+Why it beats HSL here:
 
-- Perceptually uniform: equal L values look equally bright
+- Perceptually uniform: equal `L` values look equally bright
 - Consistent saturation across hues
-- Better for programmatic color generation
+- Better for programmatic generation, which is what `defineTheme` does
+
+Role values must be three-channel `oklch()` strings. `defineTheme` rejects anything else with a `TypeError`.
 
 ### Example Palette Generation
 
 ```css
 /* Blue family with consistent perceived brightness */
---color-primary: oklch(0.55 0.2 250); /* Base blue */
---color-secondary: oklch(0.65 0.1 250); /* Lighter, less saturated */
---color-accent: oklch(0.7 0.15 250); /* Accent highlight */
+--primary: oklch(0.55 0.2 250); /* Base blue */
+--secondary: oklch(0.65 0.1 250); /* Lighter, less saturated */
+--accent: oklch(0.7 0.15 250); /* Accent highlight */
 ```
 
 ## CSS Variable Override Patterns
 
 ### Global Override (via CSS)
 
+`semantic.css` is unlayered, so an app's own `:root` block beats the light defaults on source order alone:
+
 ```css
 :root {
-  --color-primary: oklch(0.6 0.2 280);
+  --primary: oklch(0.6 0.2 280);
 }
 ```
+
+Mind the specificity when you override a dark value. `:root[data-theme='dark']` and `:root:not([data-theme='light'])` both outrank a plain `:root`, so a single unscoped declaration applies in light mode only. Match the selector to cover both:
+
+```css
+:root,
+:root[data-theme='dark'] {
+  --primary: oklch(0.6 0.2 280);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --primary: oklch(0.6 0.2 280);
+  }
+}
+```
+
+Nothing re-runs the contrast gates on a raw CSS override. Check the pair yourself, or go through `defineTheme`.
 
 ### Scoped Override (via inline styles)
 
 ```tsx
-<div style={{ '--color-primary': 'oklch(0.6 0.2 280)' } as React.CSSProperties}>
+<div style={{ '--primary': 'oklch(0.6 0.2 280)' } as React.CSSProperties}>
   <Button>Uses custom primary</Button>
 </div>
 ```
 
-### Component-Level Override (via ThemeProvider nesting)
+This sets the role without validation. `ThemeScope` does the same thing with the gates applied.
 
-```tsx
-<ThemeProvider defaultTheme="light">
-  <Button>Default primary</Button>
+### Forced Colors and Reduced Motion
 
-  <ThemeProvider overrides={{ primary: 'oklch(0.6 0.2 280)' }}>
-    <Button>Purple primary</Button>
-  </ThemeProvider>
-</ThemeProvider>
-```
+Under `forced-colors: active` the role tier remaps to CSS system keywords (`Canvas`, `CanvasText`, `Highlight`, `ButtonFace`), so components inherit the user's contrast theme without any component needing `forced-color-adjust: none`. `destructive`, `success` and `warning` have no system keyword and fall back to the plain text pair, so carry status with text or an icon rather than color alone, which WCAG 1.4.1 asks for regardless.
+
+Under `prefers-reduced-motion: reduce` the duration tokens collapse to `0ms`. Easing curves are left alone: with a zero duration they have nothing to interpolate, and keeping them means a consumer who re-enables one transition still gets the right curve.
+
+## Next Steps
+
+- [Getting Started](?path=/docs/getting-started--docs) — Install and wire up the provider
+- [Component Patterns](?path=/docs/component-patterns--docs) — How components consume these roles
+- [Adoption Guide](?path=/docs/adoption-guide--docs) — Migrating an existing app
