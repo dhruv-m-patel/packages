@@ -14,9 +14,16 @@ import {
   toSrgbGamut,
 } from './scale';
 
-/** Hue of each fixed semantic ramp, kept at the shipped values. */
+/**
+ * Hue of each fixed semantic ramp, kept at the shipped values.
+ *
+ * `secondary` is deliberately absent. A status colour has to read as that
+ * status whatever the brand is — an error is red — but `secondary` is the
+ * alternate brand surface, so it is derived from the brand ramp like `accent`.
+ * Holding it at a fixed hue made every palette carry an off-brand blue that was
+ * identical in light and dark, so the theme toggle appeared to do nothing to it.
+ */
 const SEMANTIC_BRANDS = {
-  secondary: 'oklch(0.78 0.12 230)',
   destructive: 'oklch(0.592 0.22 25)',
   success: 'oklch(0.7 0.18 155)',
   warning: 'oklch(0.82 0.15 85)',
@@ -265,7 +272,6 @@ export function findContrastFailures(roles: RoleTokens): ContrastFailure[] {
  */
 const SURFACE_INTENT = {
   primary: { targetL: 0.592, text: 'light' },
-  secondary: { targetL: 0.78, text: 'dark' },
   destructive: { targetL: 0.592, text: 'light' },
   success: { targetL: 0.7, text: 'light' },
   warning: { targetL: 0.82, text: 'dark' },
@@ -276,13 +282,10 @@ function buildRoles(
   brand: Partial<Record<number, OklchColor>>,
   grey: Partial<Record<number, OklchColor>>,
   semantic: Record<
-    'secondary' | 'destructive' | 'success' | 'warning',
+    'destructive' | 'success' | 'warning',
     Partial<Record<number, OklchColor>>
   >,
-  sources: Record<
-    'brand' | 'secondary' | 'destructive' | 'success' | 'warning',
-    OklchColor
-  >
+  sources: Record<'brand' | 'destructive' | 'success' | 'warning', OklchColor>
 ): RoleTokens {
   const white = toSrgbGamut('oklch(1 0 0)');
   const offWhite = toSrgbGamut('oklch(0.985 0 0)');
@@ -312,7 +315,7 @@ function buildRoles(
   };
 
   const primary = filled('primary', brand, sources.brand);
-  const secondary = filled('secondary', semantic.secondary, sources.secondary);
+
   const destructive = filled(
     'destructive',
     semantic.destructive,
@@ -320,6 +323,17 @@ function buildRoles(
   );
   const success = filled('success', semantic.success, sources.success);
   const warning = filled('warning', semantic.warning, sources.warning);
+
+  // A visible filled surface, so it sits further from the background than
+  // `accent` does, and moves between modes as every other surface role does.
+  const secondaryTargetL = light ? 0.9 : 0.38;
+  const secondary = resolveSurface(
+    'secondary',
+    brand,
+    secondaryTargetL,
+    light ? onLight : grey[100]!,
+    light ? onDark : onLight
+  );
 
   const accentTargetL = light ? 0.955 : 0.3;
   const accent = resolveSurface(
@@ -381,7 +395,6 @@ export function generateTheme(options: GenerateThemeOptions): TokenSet {
   const brand = generateScale(options.brand);
   const grey = generateGreyScale(options.grey);
   const semantic = {
-    secondary: generateScale(SEMANTIC_BRANDS.secondary),
     destructive: generateScale(SEMANTIC_BRANDS.destructive),
     success: generateScale(SEMANTIC_BRANDS.success),
     warning: generateScale(SEMANTIC_BRANDS.warning),
@@ -389,7 +402,6 @@ export function generateTheme(options: GenerateThemeOptions): TokenSet {
 
   const sources = {
     brand: toSrgbGamut(options.brand),
-    secondary: toSrgbGamut(SEMANTIC_BRANDS.secondary),
     destructive: toSrgbGamut(SEMANTIC_BRANDS.destructive),
     success: toSrgbGamut(SEMANTIC_BRANDS.success),
     warning: toSrgbGamut(SEMANTIC_BRANDS.warning),
@@ -422,7 +434,6 @@ export function generateTheme(options: GenerateThemeOptions): TokenSet {
       'off-white': toSrgbGamut('oklch(0.985 0 0)'),
       brand,
       grey,
-      secondary: semantic.secondary,
       destructive: semantic.destructive,
       success: semantic.success,
       warning: semantic.warning,

@@ -225,14 +225,54 @@ describe('defaultTokenSet — regenerated through the gates', () => {
     }
   });
 
-  it('leaves warning and secondary at their shipped values', () => {
+  it('leaves warning at its shipped value', () => {
     for (const mode of ['light', 'dark'] as const) {
       expect(generated.roles[mode].warning).toBe('oklch(0.82 0.15 85)');
-      expect(generated.roles[mode].secondary).toBe('oklch(0.78 0.12 230)');
     }
   });
 
-  it('moves exactly the 18 recorded values', () => {
+  it('derives secondary from the brand hue, not a fixed one', () => {
+    const brandHue = 292;
+    for (const mode of ['light', 'dark'] as const) {
+      const hue = Number(
+        /oklch\([\d.]+ [\d.]+ ([\d.]+)\)/.exec(
+          generated.roles[mode].secondary
+        )?.[1]
+      );
+      expect(hue, mode).toBe(brandHue);
+    }
+  });
+
+  it('moves secondary between modes, so the theme toggle reaches it', () => {
+    // Held at one fixed lightness it was byte-identical in both modes, which
+    // read as the toggle doing nothing to anything using the role.
+    expect(generated.roles.light.secondary).not.toBe(
+      generated.roles.dark.secondary
+    );
+  });
+
+  it('keeps secondary distinguishable from accent in both modes', () => {
+    for (const mode of ['light', 'dark'] as const) {
+      expect(generated.roles[mode].secondary, mode).not.toBe(
+        generated.roles[mode].accent
+      );
+    }
+  });
+
+  it('keeps the status roles off the brand hue, because a status is not a brand', () => {
+    for (const mode of ['light', 'dark'] as const) {
+      for (const role of ['destructive', 'success', 'warning'] as const) {
+        const hue = Number(
+          /oklch\([\d.]+ [\d.]+ ([\d.]+)\)/.exec(
+            generated.roles[mode][role]
+          )?.[1]
+        );
+        expect(hue, `${mode}.${role}`).not.toBe(292);
+      }
+    }
+  });
+
+  it('moves exactly the 21 recorded values', () => {
     const moved: string[] = [];
     for (const mode of ['light', 'dark'] as const) {
       for (const role of roleOrder) {
@@ -260,7 +300,10 @@ describe('defaultTokenSet — regenerated through the gates', () => {
         'light.destructive',
         'light.muted',
         'light.primary',
+        'light.secondary',
         'light.success',
+        'dark.secondary',
+        'dark.secondary-foreground',
       ].sort()
     );
   });

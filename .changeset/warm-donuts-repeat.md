@@ -21,6 +21,14 @@ Two changes need care on upgrade:
   an `@source` line pointing into this package's `dist/`. Keeping one is not
   harmful but emits a second copy of every utility.
 
+`secondary` is now derived from the brand hue with a mode-dependent lightness,
+the way `accent` already was. It was held at a fixed `oklch(0.78 0.12 230)` —
+a blue unrelated to any brand colour, and byte-identical in light and dark, so
+switching theme appeared to do nothing to anything using the role. Badges,
+buttons and any other `secondary` surface will change colour on upgrade.
+`destructive`, `success` and `warning` keep their fixed hues on purpose: a
+status has to read as that status whatever the brand is.
+
 Also fixes accessibility defects that an axe pass over every story surfaced:
 `Progress` and `Slider` exposed ARIA roles with no accessible name, `ToastClose`
 rendered a close button with no text, and `CommandSeparator` put a
