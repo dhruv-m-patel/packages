@@ -132,29 +132,56 @@ export function emitForcedColors(): string[] {
  * Nothing here is layered, so a consumer's own `:root` block beats it on source
  * order alone. Element styles that need to be layered live in `preflight.css`.
  */
-export function emitSemanticCss(set: TokenSet): string {
+export interface SemanticCssOptions {
+  /**
+   * Selector the role tokens are declared on. Defaults to `:root`.
+   *
+   * Pass a narrower selector to put a second token set on the same page —
+   * `:root[data-brand='ocean']` and `:root[data-brand='sunset']` can both be
+   * emitted and the page picks one with an attribute. The three mode states
+   * compose onto whatever is passed, so each scope keeps its own light, dark
+   * and system-preference behaviour rather than inheriting one global mode.
+   *
+   * An attribute selector also outranks the plain `:root` block on
+   * specificity, so a scoped set beats an unscoped one wherever both apply,
+   * whatever order they are concatenated in.
+   */
+  selector?: string;
+  /**
+   * Whether to emit the reduced-motion and forced-colors blocks. Defaults to
+   * true. Set false for additional scopes: both blocks are global and identical
+   * for every token set, so repeating them per brand only adds bytes.
+   */
+  globals?: boolean;
+}
+
+export function emitSemanticCss(
+  set: TokenSet,
+  options: SemanticCssOptions = {}
+): string {
+  const { selector = ':root', globals = true } = options;
+
   return [
     BANNER,
     '',
-    ':root {',
+    `${selector} {`,
     ...roleBlock(set, 'light', '  '),
     '',
     ...dimensionBlock(set, '  '),
     '}',
     '',
     '@media (prefers-color-scheme: dark) {',
-    "  :root:not([data-theme='light']) {",
+    `  ${selector}:not([data-theme='light']) {`,
     ...roleBlock(set, 'dark', '    '),
     '  }',
     '}',
     '',
-    ":root[data-theme='dark'] {",
+    `${selector}[data-theme='dark'] {`,
     ...roleBlock(set, 'dark', '  '),
     '}',
     '',
-    ...emitReducedMotion(set),
-    '',
-    ...emitForcedColors(),
-    '',
+    ...(globals
+      ? [...emitReducedMotion(set), '', ...emitForcedColors(), '']
+      : []),
   ].join('\n');
 }

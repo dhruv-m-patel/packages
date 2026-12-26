@@ -31,6 +31,7 @@ export {
 } from './tokens/roles';
 
 export { emitBaseCss, emitSemanticCss } from './emit/css';
+export type { SemanticCssOptions } from './emit/css';
 export { emitPreflightCss } from './emit/preflight.css';
 export { emitTailwindCss } from './emit/tailwind';
 export { emitDtcgTokens } from './emit/dtcg';

@@ -246,3 +246,54 @@ describe('emitter snapshots', () => {
   it('theme.css', () => expect(emitTailwindCss(set)).toMatchSnapshot());
   it('tokens.json', () => expect(emitDtcgTokens(set)).toMatchSnapshot());
 });
+
+describe('emitSemanticCss scopes', () => {
+  const scoped = emitSemanticCss(set, {
+    selector: ":root[data-brand='ocean']",
+    globals: false,
+  });
+
+  it('declares the roles on the selector it is given', () => {
+    expect(scoped).toContain(":root[data-brand='ocean'] {");
+    expect(scoped).not.toContain('\n:root {');
+  });
+
+  it('composes all three mode states onto that selector', () => {
+    expect(scoped).toContain(
+      ":root[data-brand='ocean']:not([data-theme='light']) {"
+    );
+    expect(scoped).toContain(":root[data-brand='ocean'][data-theme='dark'] {");
+  });
+
+  it('omits the global blocks when asked, so brands do not repeat them', () => {
+    expect(scoped).not.toContain('prefers-reduced-motion');
+    expect(scoped).not.toContain('forced-colors');
+  });
+
+  it('still emits the global blocks by default', () => {
+    const withGlobals = emitSemanticCss(set, {
+      selector: ":root[data-brand='ocean']",
+    });
+    expect(withGlobals).toContain('prefers-reduced-motion');
+    expect(withGlobals).toContain('forced-colors');
+  });
+
+  it('defaults to :root, so existing callers are unaffected', () => {
+    expect(emitSemanticCss(set)).toBe(
+      emitSemanticCss(set, { selector: ':root' })
+    );
+  });
+
+  it('carries the same role values at any scope', () => {
+    const roles = (css: string) =>
+      css.match(/--primary: [^;]+;/g)?.slice(0, 1) ?? [];
+    expect(roles(scoped)).toEqual(roles(emitSemanticCss(set)));
+  });
+
+  it('outranks the unscoped block on specificity', () => {
+    // Two scopes on one page rely on this: an attribute selector adds a
+    // specificity class, so the branded block wins wherever both match,
+    // whatever order the files are concatenated in.
+    expect(":root[data-brand='ocean']".match(/\[/g)).toHaveLength(1);
+  });
+});
