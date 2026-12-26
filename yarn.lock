@@ -14719,6 +14719,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "web-app@workspace:boilerplates/web-app"
   dependencies:
+    "@dhruv-m-patel/design-system": "workspace:^"
     "@dhruv-m-patel/eslint-config-core": "workspace:^"
     "@dhruv-m-patel/eslint-config-web": "workspace:^"
     "@dhruv-m-patel/express-app": "workspace:^"

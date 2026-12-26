@@ -286,6 +286,15 @@ Storybook is deliberately **absent**. The story files are plain CSF-shaped
 modules, so a catalogue tool can be introduced later as config, without
 rewriting a single file. Do not add Storybook to make stories "real".
 
+`@dhruv-m-patel/design-system` is a **devDependency, and only that.** The app
+gets its tokens at runtime through `@dhruv-m-patel/react-components/styles`,
+which already carries them; the core is here solely so `yarn design:build` can
+generate `DESIGN.md` from the same token set the stylesheet is built from. An
+app that does not want that document can drop the dependency, the two
+`design:*` scripts and `scripts/build-designmd.mjs` together, and nothing about
+how it renders changes. Do not promote it to a runtime dependency: importing
+tokens from two places is how the two copies drift.
+
 ---
 
 ## 9. Definition of done
