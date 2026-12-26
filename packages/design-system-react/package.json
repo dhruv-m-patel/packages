@@ -30,16 +30,17 @@
   },
   "scripts": {
     "build": "vite build && tsc -p tsconfig.build.json && node scripts/build-styles.mjs && node scripts/build-designmd.mjs",
-    "dev": "vite build --watch",
+    "build-storybook": "storybook build --disable-telemetry",
     "clean": "rimraf dist storybook-static",
+    "design:build": "node scripts/build-designmd.mjs",
+    "design:lint": "node scripts/build-designmd.mjs --check && design.md lint DESIGN.md",
+    "dev": "vite build --watch",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit",
+    "storybook": "storybook dev -p 6009",
     "test": "vitest run",
     "test:ci": "vitest run --coverage --reporter=default --reporter=verbose",
     "test:watch": "vitest",
-    "storybook": "storybook dev -p 6009",
-    "build-storybook": "storybook build --disable-telemetry",
-    "design:lint": "node scripts/build-designmd.mjs --check && design.md lint DESIGN.md"
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@dhruv-m-patel/design-system": "workspace:^"

@@ -51,7 +51,8 @@
     "storybook": "turbo run storybook",
     "build-storybook": "turbo run build-storybook",
     "typecheck": "turbo run typecheck",
-    "version": "yarn changeset version"
+    "version": "yarn changeset version && yarn turbo run build && yarn design:build",
+    "design:build": "yarn workspace @dhruv-m-patel/design-system-react run design:build && yarn workspace @dhruv-m-patel/react-components run design:build && yarn workspace web-app run design:build"
   },
   "packageManager": "yarn@4.15.0"
 }

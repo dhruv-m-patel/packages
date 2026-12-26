@@ -1,5 +1,5 @@
 ---
-version: alpha
+version: '1.0.1'
 name: 'web-app — Sunset'
 description: 'A warm, orange-leaning brand hue.'
 omitted:

@@ -1,5 +1,5 @@
 ---
-version: alpha
+version: '1.0.1'
 name: 'web-app — Ocean'
 description: 'A cooler, cyan-leaning brand hue.'
 omitted:

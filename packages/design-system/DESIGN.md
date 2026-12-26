@@ -1,5 +1,5 @@
 ---
-version: alpha
+version: '0.1.0'
 name: '@dhruv-m-patel/design-system'
 description: 'Framework-agnostic design token system with a generated OKLCH palette, light/dark roles and WCAG gates'
 omitted:

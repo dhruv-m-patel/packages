@@ -28,16 +28,17 @@
   ],
   "scripts": {
     "build": "vite build && tsc -p tsconfig.build.json && node scripts/build-styles.mjs && node scripts/build-designmd.mjs",
+    "build-storybook": "storybook build --disable-telemetry",
+    "clean": "rimraf dist storybook-static",
+    "design:build": "node scripts/build-designmd.mjs",
+    "design:lint": "node scripts/build-designmd.mjs --check && design.md lint DESIGN.md",
     "dev": "vite build --watch",
     "lint": "eslint .",
+    "storybook": "storybook dev -p 6007",
     "test": "vitest run",
     "test:ci": "vitest run --coverage --reporter=default --reporter=verbose",
     "test:watch": "vitest",
-    "typecheck": "tsc --noEmit",
-    "storybook": "storybook dev -p 6007",
-    "build-storybook": "storybook build --disable-telemetry",
-    "clean": "rimraf dist storybook-static",
-    "design:lint": "node scripts/build-designmd.mjs --check && design.md lint DESIGN.md"
+    "typecheck": "tsc --noEmit"
   },
   "peerDependencies": {
     "react": "^18.0.0 || ^19.0.0",

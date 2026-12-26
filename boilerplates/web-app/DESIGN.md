@@ -1,5 +1,5 @@
 ---
-version: alpha
+version: '1.0.1'
 name: 'web-app'
 description: 'A boilerplate single-page SSR web app wiring together every @dhruv-m-patel package in this monorepo. Ships 3 brand palettes, switchable at runtime; this document describes the default.'
 omitted:

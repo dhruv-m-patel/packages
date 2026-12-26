@@ -7,7 +7,7 @@ import {
   emitSemanticCss,
 } from '@dhruv-m-patel/design-system';
 const require = createRequire(import.meta.url);
-const { name, description } = require('../package.json');
+const { name, description, version } = require('../package.json');
 // One source for the brand list: this generator and the client component that
 // switches between them both read it, so a brand cannot exist in the UI
 // without a palette and a document, or the reverse.
@@ -76,6 +76,7 @@ function generate() {
       file: path.join(root, 'DESIGN.md'),
       contents: emitDesignMd(defineTheme({ brand: entryBrand.brand }), {
         name,
+        version,
         description: `${sentence(description)} Ships ${brands.length} brand palettes, switchable at runtime; this document describes the default.`,
         omitted,
         related: otherBrands.map((entry) => ({
@@ -88,6 +89,7 @@ function generate() {
       file: path.join(root, 'docs', 'design', `${entry.id}.md`),
       contents: emitDesignMd(defineTheme({ brand: entry.brand }), {
         name: `${name} — ${entry.label}`,
+        version,
         description: entry.description,
         omitted,
         related: [

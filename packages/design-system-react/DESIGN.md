@@ -1,5 +1,5 @@
 ---
-version: alpha
+version: '0.1.0'
 name: '@dhruv-m-patel/design-system-react'
 description: 'React bindings for @dhruv-m-patel/design-system: attribute-based theming with scoped overrides'
 omitted:

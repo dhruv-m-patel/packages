@@ -1,5 +1,5 @@
 ---
-version: alpha
+version: '2.1.0'
 name: '@dhruv-m-patel/react-components'
 description: 'A production-grade, themeable React component library with shadcn/ui patterns and Tailwind CSS v4'
 omitted:

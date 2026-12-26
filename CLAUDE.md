@@ -19,6 +19,7 @@ yarn turbo run lint          # eslint per package
 yarn ci:lint                 # eslint . && prettier --check .
 yarn prettier:format         # write prettier formatting
 yarn turbo run clean         # remove build/ and dist/ outputs
+yarn design:lint             # regenerate every DESIGN.md and brand sheet, fail on drift
 
 # CI parity
 yarn ci:lint && yarn ci:build && yarn ci:test
@@ -62,6 +63,9 @@ Do NOT push commits directly without being asked (per user global rules).
 - `packages/web-app` — TS library exporting `configureApp`, `runApp`, `getViteConfig`. Vite SSR scaffolding for Express. Dev = `vite.createServer({ middlewareMode: true })` + `ssrLoadModule`; prod = prebuilt server bundle imported directly. Dual ESM/CJS build.
 - `packages/react-components` — Tailwind v4 + Radix UI + shadcn/ui patterns. ~41 components, ESM-only (`dist/index.{js,d.ts}`) + CSS export (`./styles` → `dist/styles/theme.css`). Storybook 8.
 - `packages/react-hooks` — React 18/19 hook library. ESM-only. Native `fetch`, generics on `useFetch<T>` and `usePreviousValue<T>`.
+- `packages/design-system` — framework-agnostic token system. No React, no Tailwind, one runtime dependency (`culori`). Generates a gamut-mapped OKLCH palette from one brand colour, gated against WCAG contrast. ESM-only plus CSS and JSON exports and a `ds` CLI. Storybook on `html-vite`.
+- `packages/design-system-react` — the React bindings: `ThemeProvider`, `ThemeScope`, `useTheme`. Ships its own stylesheet at `./styles` so it can be adopted without `react-components` and without Tailwind.
+- `boilerplates/web-app` — a single-page SSR app wiring every package together. In the workspaces array but `private`, so it is never published. It is the first real consumer and the place integration breaks show up first.
 - `boilerplates/{node-package,react-package}` — starter templates for new packages; **not** in the workspaces array, not published.
 
 ### Cross-package conventions
@@ -71,6 +75,9 @@ Do NOT push commits directly without being asked (per user global rules).
 - **TypeScript**: shared base at `tsconfig.base.json` (target ES2022, lib `[ES2022, DOM]`, strict, declaration + maps). Each package extends and chooses its own `module` / `moduleResolution`. ESM-only packages use `bundler`; dual-build packages use `nodenext` (esm) + `commonjs+node` (cjs). Top-level `typecheck` per package uses `module: nodenext` for safety.
 - **Tests**: Vitest 3 in every package. Each package has its own `vitest.config.ts`. JSDOM env for React packages, Node env elsewhere. Coverage via `@vitest/coverage-v8`.
 - **React peer**: `^18.0.0 || ^19.0.0`. Components/hooks must stay compatible with both.
+- **Storybook where there is something to look at.** `design-system` (on `html-vite`, no React), `design-system-react` and `react-components` each have one, and each registers `@storybook/addon-a11y`. Every `build-storybook` passes `--disable-telemetry`: without it a crash drops into an interactive "send anonymous crash reports?" prompt that reads as a hang. The other packages have none deliberately — a hook has no rendered surface, so stories there would be harness components that assert nothing the tests do not.
+- **Coverage floors are gates, not targets.** Every package fails `test:ci` below its floor: 95 for `design-system`, 80 for `design-system-react` and `react-components`, 70 elsewhere. Raising a floor is fine; lowering one is a regression. Type-only files are excluded from `coverage.include` — they compile to no statements, so counting them reports 0% and moves nothing.
+- **Generated files are gated against drift, never edited.** `yarn design:lint` regenerates every `DESIGN.md` and the boilerplate's brand CSS in memory and fails on any difference. Four packages carry a generated `DESIGN.md`; each is named after the `package.json` beside it.
 - **Workspace eslint owns rules.** Per-package `eslint.config.js` is a one-liner re-export of `@dhruv-m-patel/eslint-config-core` or `@dhruv-m-patel/eslint-config-web`. No inline rules at the root or in consumer packages — that defeats the workspace package's purpose.
 
 ### `express-app` API contract
@@ -83,7 +90,7 @@ Do NOT push commits directly without being asked (per user global rules).
 
 ### `react-components` API contract
 
-ESM-only. Consumers must (a) install `tailwindcss` v4 + `@tailwindcss/vite` (or PostCSS plugin) and (b) import the bundled CSS once: `import '@dhruv-m-patel/react-components/styles'`. `ThemeProvider` toggles light/dark via the `.dark` class on the root element; OKLCH palette lives in `src/styles/theme.css`. Per-component file-scoped `eslint-disable jsx-a11y/...-has-content` exists on `Alert`, `Breadcrumb`, `Card`, `Pagination`, `Typography` because those forwardRef primitives spread children via `{...props}`.
+ESM-only. The one required step is importing the bundled CSS once: `import '@dhruv-m-patel/react-components/styles'`. That sheet is precompiled — it carries the tokens _and_ the utility classes the components use — so a consumer needs no `@source` line pointing into `dist/`, and `tailwindcss` is an optional peer rather than a prerequisite. Mode is the `data-theme` attribute on the document element, not a `.dark` class; `ThemeProvider` and the rest are re-exported from `@dhruv-m-patel/design-system-react`, so an app never names that package. Eight `eslint-disable-next-line jsx-a11y/...-has-content` comments sit on specific elements in `Alert`, `Breadcrumb`, `Card`, `Pagination` and `Typography`, because those forwardRef primitives pass children through `{...props}` where the rule cannot see them. They are line-scoped on purpose: the file-scoped form also covered every element added later.
 
 ### `react-hooks` API contract
 
