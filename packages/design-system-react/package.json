@@ -1,6 +1,6 @@
 {
   "name": "@dhruv-m-patel/design-system-react",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "React bindings for @dhruv-m-patel/design-system: attribute-based theming with scoped overrides",
   "license": "MIT",
   "author": "Dhruv Patel",
