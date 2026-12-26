@@ -93,6 +93,35 @@ describe('precompiled utility CSS', () => {
     expect(css).toContain("[data-theme='dark']");
   });
 
+  it('declares the @property rules its own utilities depend on', () => {
+    // Tailwind writes one axis and reads several back —
+    // `translate: var(--tw-translate-x) var(--tw-translate-y)` — so the axes it
+    // does not set rely on the `initial-value` in their `@property` rule. Drop
+    // those rules and `var()` resolves to nothing, the declaration is invalid at
+    // computed-value time, and the utility silently does nothing: the Switch
+    // thumb stops sliding with no error anywhere. Tailwind emits them outside
+    // any layer, which is how they were lost once before.
+    for (const property of [
+      '--tw-translate-x',
+      '--tw-translate-y',
+      '--tw-border-style',
+      '--tw-shadow',
+    ]) {
+      expect(css, property).toContain(`@property ${property}`);
+    }
+  });
+
+  it('gives every --tw- property it reads an initial value', () => {
+    const read = new Set(
+      Array.from(css.matchAll(/var\((--tw-[\w-]+)\)/g), (match) => match[1])
+    );
+    const declared = new Set(
+      Array.from(css.matchAll(/@property\s+(--tw-[\w-]+)/g), (m) => m[1])
+    );
+    const undeclared = [...read].filter((name) => !declared.has(name));
+    expect(undeclared).toEqual([]);
+  });
+
   it('leaves no unresolved package import in the shipped sheet', () => {
     expect(css).not.toMatch(/@import\s+'@dhruv-m-patel/);
     expect(css).not.toMatch(/@import\s+'tailwindcss/);

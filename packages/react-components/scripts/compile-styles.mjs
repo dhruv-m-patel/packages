@@ -36,9 +36,28 @@ export const packageRoot = path.join(import.meta.dirname, '..');
 
 const IMPORT = /^@import\s+'([^']+)';$/gm;
 
-/** Keeps every layer except `theme`, which the consumer's Tailwind owns. */
+/**
+ * Keeps every layer except `theme`, which the consumer's Tailwind owns, plus
+ * the top-level `@property` declarations.
+ *
+ * Those declarations are not optional decoration. Tailwind v4 implements
+ * `translate`, `rotate`, `scale`, shadows and border styles by writing a
+ * `--tw-*` custom property and then reading several of them back in one
+ * declaration — `translate: var(--tw-translate-x) var(--tw-translate-y)`. Only
+ * the axis being set gets a value, so the others rely on the `initial-value` in
+ * their `@property` rule. Without it `var()` resolves to nothing, the whole
+ * declaration is invalid at computed-value time, and the utility silently does
+ * nothing: a Switch thumb that never slides, a dropdown that never offsets.
+ *
+ * Tailwind emits them outside any layer, so collecting layers alone dropped
+ * them. They are safe to ship: the names are Tailwind-internal and carry no
+ * theme values, so they cannot collide with a consumer's customised theme.
+ */
 function withoutThemeLayer(css) {
   const blocks = [];
+  for (const rule of css.matchAll(/@property\s+--[\w-]+\s*\{[^}]*\}/g)) {
+    blocks.push(rule[0]);
+  }
   const marker = /@layer\s+([a-z-]+)\s*\{/g;
   let match;
   while ((match = marker.exec(css)) !== null) {
