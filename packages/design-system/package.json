@@ -58,7 +58,7 @@
     "test:watch": "vitest",
     "design:lint": "node dist/cli.js lint && node dist/cli.js diff && design.md lint DESIGN.md",
     "storybook": "storybook dev -p 6008",
-    "build-storybook": "storybook build"
+    "build-storybook": "storybook build --disable-telemetry"
   },
   "dependencies": {
     "culori": "^4.0.2"

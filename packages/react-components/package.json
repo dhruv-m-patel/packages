@@ -35,7 +35,7 @@
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit",
     "storybook": "storybook dev -p 6007",
-    "build-storybook": "storybook build",
+    "build-storybook": "storybook build --disable-telemetry",
     "clean": "rimraf dist storybook-static",
     "design:lint": "node scripts/build-designmd.mjs --check && design.md lint DESIGN.md"
   },
