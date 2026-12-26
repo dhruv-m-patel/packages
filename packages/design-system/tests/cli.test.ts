@@ -1,4 +1,5 @@
 import {
+  existsSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
@@ -79,10 +80,62 @@ describe('run', () => {
     expect(
       readFileSync(path.join(dir, 'out', 'css', 'semantic.css'), 'utf8')
     ).toContain(":root[data-theme='dark']");
+    // No package.json beside the target here, so the identity falls back.
     expect(readFileSync(path.join(dir, 'DESIGN.md'), 'utf8')).toContain(
-      'version: alpha'
+      "version: 'alpha'"
     );
     expect(stdout.join('')).toContain('wrote');
+  });
+
+  it('design writes only DESIGN.md, not the stylesheets', () => {
+    expect(run(['design', '--root', dir])).toBe(0);
+    expect(existsSync(path.join(dir, 'DESIGN.md'))).toBe(true);
+    expect(existsSync(path.join(dir, 'dist'))).toBe(false);
+    expect(existsSync(path.join(dir, 'out'))).toBe(false);
+  });
+
+  it('design names the document after the manifest beside it', () => {
+    writeFileSync(
+      path.join(dir, 'package.json'),
+      JSON.stringify({
+        name: '@acme/storefront',
+        version: '3.1.0',
+        description: 'The Acme storefront',
+      }),
+      'utf8'
+    );
+    expect(run(['design', '--root', dir])).toBe(0);
+    const doc = readFileSync(path.join(dir, 'DESIGN.md'), 'utf8');
+    expect(doc).toContain("name: '@acme/storefront'");
+    expect(doc).toContain("version: '3.1.0'");
+  });
+
+  it('design regenerates the palette from --brand', () => {
+    expect(
+      run(['design', '--root', dir, '--brand', 'oklch(0.58 0.13 220)'])
+    ).toBe(0);
+    const doc = readFileSync(path.join(dir, 'DESIGN.md'), 'utf8');
+    // Gamut-mapped on the way in, so the chroma lands below the 0.13 asked for.
+    expect(doc).toMatch(/primary: 'oklch\([\d.]+ [\d.]+ 220\)'/);
+  });
+
+  it('design rejects a brand colour that is not oklch()', () => {
+    expect(run(['design', '--root', dir, '--brand', '#ff0000'])).toBe(1);
+    expect(stderr.join('')).toContain('must be an oklch() colour');
+  });
+
+  it('design --check passes on a fresh document and fails on a stale one', () => {
+    expect(run(['design', '--root', dir])).toBe(0);
+    expect(run(['design', '--root', dir, '--check'])).toBe(0);
+
+    writeFileSync(path.join(dir, 'DESIGN.md'), 'edited by hand\n', 'utf8');
+    expect(run(['design', '--root', dir, '--check'])).toBe(1);
+    expect(stderr.join('')).toContain('out of date');
+  });
+
+  it('design --check reports a missing document', () => {
+    expect(run(['design', '--root', dir, '--check'])).toBe(1);
+    expect(stderr.join('')).toContain('missing');
   });
 
   it('lints the default token set clean', () => {
@@ -214,6 +267,24 @@ describe('identityFrom', () => {
   it('falls back on a manifest with no name or description', () => {
     manifest({ version: '1.0.0' });
     expect(identityFrom(root).name).toBe('design system');
+  });
+
+  it('carries the version from the manifest', () => {
+    manifest({ name: '@acme/storefront', version: '2.3.4' });
+    expect(identityFrom(root).version).toBe('2.3.4');
+  });
+
+  it('leaves the version unset when the manifest has none', () => {
+    manifest({ name: '@acme/storefront' });
+    expect(identityFrom(root).version).toBeUndefined();
+  });
+
+  it('writes the manifest version into the generated document', () => {
+    manifest({ name: '@acme/storefront', version: '2.3.4' });
+    const design = artifacts(defaultTokenSet(), { out: 'dist', root })[
+      path.join(root, 'DESIGN.md')
+    ];
+    expect(design).toContain("version: '2.3.4'");
   });
 
   it('falls back on an empty name', () => {

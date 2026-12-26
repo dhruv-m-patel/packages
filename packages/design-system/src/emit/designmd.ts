@@ -17,6 +17,15 @@ export interface DesignMdOptions {
   name: string;
   description: string;
   /**
+   * The version of the system this document describes.
+   *
+   * Read from the `package.json` beside the document by the CLI and by the
+   * generators in this repository, so it tracks the published version instead
+   * of a hand-maintained string. Defaults to `alpha` only when nothing supplies
+   * one.
+   */
+  version?: string;
+  /**
    * Sections this document deliberately leaves out, with the reason.
    *
    * Defaults to the reasons that hold for this package. An application that
@@ -80,7 +89,7 @@ export function emitDesignMd(set: TokenSet, options: DesignMdOptions): string {
   const related = options.related ?? [];
 
   return `---
-version: alpha
+version: ${yamlScalar(options.version ?? 'alpha')}
 name: ${yamlScalar(options.name)}
 description: ${yamlScalar(options.description)}
 omitted:

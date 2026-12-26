@@ -10,7 +10,9 @@ import { emitPreflightCss } from './emit/preflight.css';
 import { emitTailwindCss } from './emit/tailwind';
 import { describeFailures } from './generate/contrast';
 import { findContrastFailures, findNonTextFailures } from './generate/theme';
+import { defineTheme } from './define-theme';
 import { defaultTokenSet } from './tokens/roles';
+import { isOklchColor } from './types';
 import type { ThemeMode, TokenSet } from './types';
 
 const USAGE = `ds — design token build, lint and diff
@@ -19,12 +21,15 @@ USAGE  ds <command> [options]
 
 COMMANDS
   build   Emit stylesheets, tokens.json and DESIGN.md
+  design  Emit DESIGN.md only, named after the package it is written beside
   lint    Check every contrast pair in the token set
   diff    Report which emitted artifacts differ from those on disk
 
 OPTIONS
   --out <dir>   Output directory for stylesheets and tokens  (default: dist)
   --root <dir>  Directory DESIGN.md is written to            (default: .)
+  --brand <c>   Generate the palette from this brand colour  (design only)
+  --check       Exit non-zero if DESIGN.md is stale          (design only)
   --help        Show this message
 `;
 
@@ -48,7 +53,7 @@ export function identityFrom(root: string): DesignMdOptions {
   try {
     const manifest = JSON.parse(
       readFileSync(path.join(root, 'package.json'), 'utf8')
-    ) as { name?: unknown; description?: unknown };
+    ) as { name?: unknown; description?: unknown; version?: unknown };
     return {
       name:
         typeof manifest.name === 'string' && manifest.name.length > 0
@@ -59,6 +64,10 @@ export function identityFrom(root: string): DesignMdOptions {
         manifest.description.length > 0
           ? manifest.description
           : FALLBACK_IDENTITY.description,
+      version:
+        typeof manifest.version === 'string' && manifest.version.length > 0
+          ? manifest.version
+          : undefined,
     };
   } catch {
     return FALLBACK_IDENTITY;
@@ -84,6 +93,56 @@ export function artifacts(
       options.identity ?? identityFrom(options.root)
     ),
   };
+}
+
+/**
+ * Writes DESIGN.md and nothing else.
+ *
+ * `build` also emits four stylesheets and a token file, which a consumer who
+ * only wants the document does not want in their tree. This is the two-command
+ * path for them: add the package as a devDependency, run `ds design`. The
+ * identity comes from their own package.json, and `--brand` regenerates the
+ * palette from their brand colour first.
+ */
+function design(options: {
+  root: string;
+  brand?: string;
+  check: boolean;
+}): number {
+  if (options.brand !== undefined && !isOklchColor(options.brand)) {
+    process.stderr.write(
+      `--brand must be an oklch() colour, for example 'oklch(0.58 0.13 220)'; got ${options.brand}\n`
+    );
+    return 1;
+  }
+  const set =
+    options.brand === undefined
+      ? defaultTokenSet()
+      : defineTheme({ brand: options.brand });
+  const file = path.join(options.root, 'DESIGN.md');
+  const contents = emitDesignMd(set, identityFrom(options.root));
+
+  if (options.check) {
+    let actual: string | undefined;
+    try {
+      actual = readFileSync(file, 'utf8');
+    } catch {
+      actual = undefined;
+    }
+    if (actual !== contents) {
+      process.stderr.write(
+        `${file} is ${actual === undefined ? 'missing' : 'out of date'} — run ds design\n`
+      );
+      return 1;
+    }
+    process.stdout.write(`${file} matches the token set\n`);
+    return 0;
+  }
+
+  mkdirSync(path.dirname(file), { recursive: true });
+  writeFileSync(file, contents);
+  process.stdout.write(`wrote ${file}\n`);
+  return 0;
 }
 
 function build(options: { out: string; root: string }): number {
@@ -144,6 +203,8 @@ export function run(argv: string[]): number {
     options: {
       out: { type: 'string', default: 'dist' },
       root: { type: 'string', default: '.' },
+      brand: { type: 'string' },
+      check: { type: 'boolean', default: false },
       help: { type: 'boolean', default: false },
     },
     allowPositionals: true,
@@ -159,6 +220,12 @@ export function run(argv: string[]): number {
   switch (command) {
     case 'build':
       return build(options);
+    case 'design':
+      return design({
+        root: values.root,
+        brand: values.brand,
+        check: values.check,
+      });
     case 'lint':
       return lint();
     case 'diff':
