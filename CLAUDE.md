@@ -67,7 +67,7 @@ Do NOT push commits directly without being asked (per user global rules).
 - `packages/design-system-react` — the React bindings: `ThemeProvider`, `ThemeScope`, `useTheme`. Ships its own stylesheet at `./styles` so it can be adopted without `react-components` and without Tailwind.
 - `boilerplates/web-app` — a single-page SSR app wiring every package together. In the workspaces array but `private`, so it is never published. It is the first real consumer and the place integration breaks show up first.
 - `boilerplates/{node-package,react-package}` — starter templates for new packages; **not** in the workspaces array, not published.
-- `plugins/*` — Claude Code plugins, listed in the root `.claude-plugin/marketplace.json`. **Not** in the workspaces array: no `package.json`, no build, no Changesets. `plugin.json` carries no `version` on purpose, so the commit SHA is the version and every merge reaches installed users without a manual bump.
+- `plugins/*` — Claude Code plugins, listed in the root `.claude-plugin/marketplace.json`. **Not** in the workspaces array: no `package.json`, no build, no Changesets. Each `plugin.json` carries its own semver `version`, bumped by hand: installed users only receive a change once that version changes, so bump it in the same PR as any skill edit.
 
 ### Cross-package conventions
 

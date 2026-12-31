@@ -1,5 +1,6 @@
 {
   "name": "writing-styles",
+  "version": "1.0.0",
   "description": "Writing-style skills for Claude: concise chat replies and distilled, rule-form guidance.",
   "author": {
     "name": "Dhruv Patel"
