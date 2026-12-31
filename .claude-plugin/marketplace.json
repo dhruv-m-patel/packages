@@ -1,0 +1,14 @@
+{
+  "name": "dhruv-m-patel",
+  "description": "Claude Code plugins maintained alongside the @dhruv-m-patel packages.",
+  "owner": {
+    "name": "Dhruv Patel"
+  },
+  "plugins": [
+    {
+      "name": "writing-styles",
+      "source": "./plugins/writing-styles",
+      "description": "Writing-style skills for Claude: concise chat replies and distilled, rule-form guidance."
+    }
+  ]
+}

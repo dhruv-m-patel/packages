@@ -1,0 +1,10 @@
+{
+  "name": "writing-styles",
+  "description": "Writing-style skills for Claude: concise chat replies and distilled, rule-form guidance.",
+  "author": {
+    "name": "Dhruv Patel"
+  },
+  "repository": "https://github.com/dhruv-m-patel/packages",
+  "license": "MIT",
+  "keywords": ["skills", "writing", "concise", "distilled"]
+}
