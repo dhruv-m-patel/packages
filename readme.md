@@ -74,6 +74,17 @@ graph TD
 
 `boilerplates/node-package` and `boilerplates/react-package` are starter templates for new packages — not part of the workspaces array, not published.
 
+## Claude Code plugins
+
+This repo is also a Claude Code plugin marketplace (`.claude-plugin/marketplace.json`). Plugins live in `plugins/`, outside the Yarn workspaces, so they are never built or published to npm.
+
+- `writing-styles` — two skills: `concise-mode` (short chat replies) and `distilled-writing` (rule-form guidance and PR descriptions)
+
+```
+/plugin marketplace add dhruv-m-patel/packages
+/plugin install writing-styles@dhruv-m-patel
+```
+
 ## Publishing packages
 
 See [`PUBLISHING.md`](./PUBLISHING.md) for the full release flow — stable / beta / snapshot, single-package vs all, CI vs manual, dist-tag matrix, and the Changesets cheatsheet.
