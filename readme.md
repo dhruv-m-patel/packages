@@ -79,10 +79,12 @@ graph TD
 This repo is also a Claude Code plugin marketplace (`.claude-plugin/marketplace.json`). Plugins live in `plugins/`, outside the Yarn workspaces, so they are never built or published to npm.
 
 - `writing-styles` — two skills: `concise-mode` (short chat replies) and `distilled-writing` (rule-form guidance and PR descriptions)
+- `code-contracts` — one skill, `code-contracts`: the engineering rules I work to with Claude (repo conformance, surgical changes, commits, research, tests, verification)
 
 ```
 /plugin marketplace add dhruv-m-patel/packages
 /plugin install writing-styles@dhruv-m-patel
+/plugin install code-contracts@dhruv-m-patel
 ```
 
 ## Publishing packages
