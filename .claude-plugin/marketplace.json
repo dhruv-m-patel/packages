@@ -9,6 +9,11 @@
       "name": "writing-styles",
       "source": "./plugins/writing-styles",
       "description": "Writing-style skills for Claude: concise chat replies and distilled, rule-form guidance."
+    },
+    {
+      "name": "code-contracts",
+      "source": "./plugins/code-contracts",
+      "description": "Engineering working rules for Claude: repo conformance, surgical changes, commits, research, tests and verification."
     }
   ]
 }

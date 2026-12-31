@@ -1,0 +1,11 @@
+{
+  "name": "code-contracts",
+  "version": "1.0.0",
+  "description": "Engineering working rules for Claude: repo conformance, surgical changes, commits, research, tests and verification.",
+  "author": {
+    "name": "Dhruv Patel"
+  },
+  "repository": "https://github.com/dhruv-m-patel/packages",
+  "license": "MIT",
+  "keywords": ["skills", "guidelines", "engineering", "conventions"]
+}
